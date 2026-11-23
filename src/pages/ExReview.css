@@ -118,7 +118,8 @@
 
 .ex-review__shop-header h2,
 .ex-review__section-top h2,
-.ex-review__sold-heading h2 {
+.ex-review__sold-heading h2,
+.ex-review__empty h2 {
   margin: 12px 0 0;
   color: var(--ex-text);
   font-family: "Space Grotesk", sans-serif;
@@ -129,7 +130,8 @@
 }
 
 .ex-review__section-top h2 span,
-.ex-review__sold-heading h2 span {
+.ex-review__sold-heading h2 span,
+.ex-review__empty h2 span {
   color: var(--ex-muted);
 }
 
@@ -165,6 +167,63 @@
   border-color: var(--ex-text);
   background: var(--ex-text);
   color: var(--ex-bg);
+}
+
+/* =========================================================
+   ALL SOLD OUT NOTICE
+========================================================= */
+
+.ex-review__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  margin: 20px 0 0;
+  padding: 48px 0 44px;
+  border-top: 1px solid var(--ex-border);
+  border-bottom: 1px solid var(--ex-border);
+}
+
+.ex-review__empty h2 {
+  margin-top: 14px;
+}
+
+.ex-review__empty p {
+  max-width: 460px;
+  margin: 18px 0 0;
+  color: var(--ex-muted);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.7;
+}
+
+/* "Wait for next pre-loved" tag */
+
+.ex-review__empty .ex-review__empty-next {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 22px;
+  padding: 8px 11px;
+  border: 1px solid var(--ex-text);
+  background: var(--ex-text);
+  color: var(--ex-bg);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.ex-review__empty .ex-review__ask-admin {
+  margin-top: 26px;
+}
+
+/* Notice already has a bottom border, so the sold toggle drops its own top line */
+
+.ex-review__empty + .ex-review__sold {
+  margin-top: 0;
+  border-top: 0;
 }
 
 /* =========================================================
@@ -488,6 +547,7 @@
   justify-content: space-between;
   gap: 16px;
   width: 100%;
+  margin-top: 32px;
   padding: 20px 0;
   border: 0;
   border-bottom: 1px solid var(--ex-border);
@@ -1236,6 +1296,34 @@
     font-size: 7px;
   }
 
+  /* All sold out notice */
+
+  .ex-review__empty {
+    margin-top: 14px;
+    padding: 36px 0 32px;
+  }
+
+  .ex-review__empty h2 {
+    margin-top: 12px;
+    font-size: 30px;
+    letter-spacing: -0.06em;
+  }
+
+  .ex-review__empty p {
+    margin-top: 14px;
+    font-size: 12px;
+  }
+
+  .ex-review__empty .ex-review__empty-next {
+    margin-top: 18px;
+    padding: 7px 9px;
+    font-size: 8px;
+  }
+
+  .ex-review__empty .ex-review__ask-admin {
+    margin-top: 20px;
+  }
+
   /* Shop */
 
   .ex-review__shop {
@@ -1337,7 +1425,7 @@
 
   .shop-card__price span {
     margin-bottom: 3px;
-    font-size: 5px;
+    font-size: 6px;
   }
 
   .shop-card__price strong {
@@ -1350,7 +1438,7 @@
     height: 32px;
     gap: 5px;
     padding: 0 7px;
-    font-size: 6px;
+    font-size: 7px;
     letter-spacing: 0.07em;
   }
 
@@ -1373,6 +1461,10 @@
 
   .ex-review__sold {
     margin-top: 16px;
+  }
+
+  .ex-review__empty + .ex-review__sold {
+    margin-top: 0;
   }
 
   .ex-review__sold-toggle {
@@ -1621,6 +1713,14 @@
     padding-left: 16px;
   }
 
+  .ex-review__empty {
+    padding: 32px 0 28px;
+  }
+
+  .ex-review__empty h2 {
+    font-size: 28px;
+  }
+
   .ex-review__shop {
     padding-top: 16px;
   }
@@ -1665,12 +1765,12 @@
   }
 
   .shop-card__price span {
-    font-size: 4.5px;
+    font-size: 6px;
   }
 
   .shop-card__cta {
     height: 30px;
-    font-size: 8px;
+    font-size: 7px;
   }
 
   .shop-card__status {
@@ -1683,7 +1783,7 @@
   .shop-card__number {
     right: 6px;
     bottom: 6px;
-    font-size: 5.5px;
+    font-size: 6px;
   }
 
   .shop-card__image::after {
@@ -1762,6 +1862,10 @@
     padding-left: 14px;
   }
 
+  .ex-review__empty h2 {
+    font-size: 26px;
+  }
+
   .ex-review__grid {
     gap: 7px;
   }
@@ -1771,7 +1875,7 @@
   }
 
   .shop-card__brand {
-    font-size: 5.5px;
+    font-size: 6px;
   }
 
   .shop-card h3 {
@@ -1779,16 +1883,16 @@
   }
 
   .shop-card__price strong {
-    font-size: 10px;
+    font-size: 13px;
   }
 
   .shop-card__cta {
     height: 29px;
-    font-size: 5px;
+    font-size: 6.5px;
   }
 
   .shop-card__status {
-    font-size: 4.5px;
+    font-size: 6.5px;
   }
 
   .shop-card__sold-overlay span {
@@ -1809,7 +1913,7 @@
 
   .ex-review__ask-admin {
     padding: 7px 6px;
-    font-size: 6px;
+    font-size: 6.5px;
   }
 
   .ex-review__section-top h2,
@@ -1818,7 +1922,7 @@
   }
 
   .ex-review__testimonial-count {
-    font-size: 6px;
+    font-size: 6.5px;
   }
 
   .ex-review__testimonial {
@@ -1830,7 +1934,7 @@
   }
 
   .ex-review__review-meta {
-    font-size: 6px;
+    font-size: 6.5px;
   }
 
   .ex-review__review-product {
@@ -1842,7 +1946,7 @@
   }
 
   .ex-review__review-open {
-    font-size: 6px;
+    font-size: 6.5px;
   }
 
   .ex-review__lightbox {
@@ -1870,5 +1974,348 @@
     scroll-behavior: auto !important;
     transition: none !important;
     animation: none !important;
+  }
+}
+
+/* =========================================================
+   ALL SOLD OUT — EDITORIAL RELEASE CLOSED + NEXT DROP
+========================================================= */
+
+.ex-review__empty {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 300px;
+  margin: 24px 0 0;
+  padding: clamp(34px, 5vw, 64px);
+  overflow: hidden;
+  border: 1px solid var(--ex-border);
+  background:
+    linear-gradient(
+      115deg,
+      transparent 0 58%,
+      rgba(127, 127, 127, 0.055) 58% 100%
+    ),
+    var(--ex-bg);
+}
+
+.ex-review__empty::before {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  width: 1px;
+  height: 100%;
+  background: var(--ex-border);
+  content: "";
+}
+
+.ex-review__empty .ex-review__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ex-muted);
+}
+
+.ex-review__empty .ex-review__eyebrow::before {
+  width: 7px;
+  height: 7px;
+  background: var(--ex-text);
+  content: "";
+}
+
+.ex-review__empty h2 {
+  position: relative;
+  max-width: 760px;
+  margin-top: 28px;
+  font-size: clamp(46px, 8vw, 100px);
+  font-weight: 600;
+  line-height: 0.88;
+  letter-spacing: -0.085em;
+  text-transform: uppercase;
+}
+
+.ex-review__empty h2 span {
+  color: var(--ex-muted);
+}
+
+.ex-review__empty > p {
+  max-width: 460px;
+  margin-top: 22px;
+  color: var(--ex-muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* Next release announcement — intentionally no timer until a date is confirmed. */
+.ex-review__next-drop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  max-width: 620px;
+  margin-top: 30px;
+  padding: 18px 0;
+  border-top: 1px solid var(--ex-border);
+  border-bottom: 1px solid var(--ex-border);
+}
+
+.ex-review__next-drop-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.ex-review__next-drop-label {
+  color: var(--ex-muted);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.15em;
+}
+
+.ex-review__next-drop-title {
+  color: var(--ex-text);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: clamp(25px, 4vw, 38px);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.065em;
+}
+
+.ex-review__next-drop-title span {
+  color: var(--ex-muted);
+}
+
+.ex-review__empty .ex-review__ask-admin {
+  min-height: 42px;
+  margin-top: 26px;
+  padding: 0 16px;
+}
+
+.ex-review__empty + .ex-review__sold {
+  margin-top: 0;
+  border-top: 0;
+}
+
+@media (max-width: 768px) {
+  .ex-review__empty {
+    min-height: 0;
+    margin-top: 16px;
+    padding: 34px 24px 30px;
+  }
+
+  .ex-review__empty h2 {
+    max-width: 100%;
+    margin-top: 30px;
+    font-size: clamp(42px, 11vw, 68px);
+  }
+
+  .ex-review__empty > p {
+    max-width: 420px;
+    margin-top: 17px;
+    font-size: 12px;
+  }
+
+  .ex-review__next-drop {
+    margin-top: 24px;
+    padding: 15px 0;
+  }
+
+  .ex-review__next-drop-title {
+    font-size: clamp(24px, 6vw, 32px);
+  }
+
+  .ex-review__empty .ex-review__ask-admin {
+    min-height: 38px;
+    margin-top: 22px;
+  }
+}
+
+@media (max-width: 420px) {
+  .ex-review__empty {
+    padding: 28px 18px 26px;
+  }
+
+  .ex-review__empty h2 {
+    margin-top: 26px;
+    font-size: 39px;
+  }
+
+  .ex-review__empty > p {
+    font-size: 11px;
+  }
+
+  .ex-review__next-drop {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .ex-review__next-drop-title {
+    font-size: 29px;
+  }
+}
+
+/* =========================================================
+   NEXT PRE-LOVED DROP — COMING SOON (NO DATE SET)
+========================================================= */
+
+.ex-review__next-drop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 22px 32px;
+  width: 100%;
+  margin-top: 34px;
+  padding: 22px 0 20px;
+  border-top: 1px solid var(--ex-border);
+  border-bottom: 1px solid var(--ex-border);
+}
+
+.ex-review__next-drop-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.ex-review__next-drop-label {
+  color: var(--ex-muted);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.2;
+}
+
+.ex-review__next-drop-title {
+  color: var(--ex-text);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: clamp(25px, 3.5vw, 42px);
+  font-weight: 600;
+  letter-spacing: -0.065em;
+  line-height: 0.95;
+}
+
+.ex-review__next-drop-title span {
+  color: var(--ex-muted);
+}
+
+.ex-review__next-drop-countdown {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(54px, 68px));
+  gap: 6px;
+}
+
+.ex-review__next-drop-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 62px;
+  padding: 9px 7px 8px;
+  border: 1px solid var(--ex-border);
+  background: var(--ex-surface, transparent);
+}
+
+.ex-review__next-drop-unit strong {
+  color: var(--ex-text);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.ex-review__next-drop-unit span {
+  color: var(--ex-muted);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1;
+}
+
+.ex-review__next-drop-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ex-muted);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+}
+
+.ex-review__next-drop-indicator {
+  position: relative;
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: var(--ex-text);
+}
+
+.ex-review__next-drop-indicator::after {
+  position: absolute;
+  inset: -4px;
+  border: 1px solid var(--ex-text);
+  border-radius: 50%;
+  content: "";
+  animation: ex-review-status-pulse 2s ease-out infinite;
+}
+
+@keyframes ex-review-status-pulse {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.65);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+@media (max-width: 600px) {
+  .ex-review__next-drop {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 18px;
+    margin-top: 26px;
+    padding: 19px 0 17px;
+  }
+
+  .ex-review__next-drop-title {
+    font-size: clamp(27px, 8vw, 36px);
+  }
+
+  .ex-review__next-drop-countdown {
+    width: 100%;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .ex-review__next-drop-unit {
+    min-height: 58px;
+  }
+
+  .ex-review__next-drop-unit strong {
+    font-size: 21px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ex-review__next-drop-indicator::after {
+    animation: none;
   }
 }

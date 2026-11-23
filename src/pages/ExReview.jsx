@@ -20,10 +20,18 @@ import exReviewTestimonials from "../data/exReviewTestimonials";
 import AnnouncementMarquee from "../components/AnnouncementMarquee";
 import FAQAccordion from "../components/FAQAccordion";
 
+// NEXT PRE-LOVED DROP SCHEDULE
+// Format: YYYY-MM-DDTHH:mm:ss+07:00
+// const NEXT_DROP_DATE = "2026-12-01T20:00:00+07:00";
+const NEXT_DROP_DATE = null;
+
 const ExReview = ({ theme }) => {
   const [transitionDone, setTransitionDone] = useState(false);
   const [activeTestimonial, setActiveTestimonial] = useState(null);
   const [showSoldItems, setShowSoldItems] = useState(false);
+
+  // NEXT DROP COUNTDOWN
+  const [countdown, setCountdown] = useState(null);
 
   const testimonialTrackRef = useRef(null);
 
@@ -44,8 +52,10 @@ const ExReview = ({ theme }) => {
       })),
   );
 
+  // Semua barang sudah terjual.
+  const allSoldOut = currentDrops.length === 0 && soldItems.length > 0;
+
   // Satu objek testimonial mewakili satu buyer/transaksi.
-  // Foto produk, chat, dan kutipan tetap menjadi satu review.
   const availableTestimonials = exReviewTestimonials.filter(
     (testimonial) =>
       testimonial.productImage || testimonial.chatImage || testimonial.quote,
@@ -57,6 +67,65 @@ const ExReview = ({ theme }) => {
 
   const activeImage =
     activeIndex >= 0 ? availableTestimonials[activeIndex] : null;
+
+  // NEXT DROP COUNTDOWN
+  useEffect(() => {
+    if (!NEXT_DROP_DATE) return;
+
+    const targetDate = new Date(NEXT_DROP_DATE).getTime();
+
+    if (!Number.isFinite(targetDate)) return;
+
+    const updateCountdown = () => {
+      const distance = targetDate - Date.now();
+
+      if (distance <= 0) {
+        setCountdown({
+          days: "00",
+          hours: "00",
+          minutes: "00",
+          seconds: "00",
+        });
+
+        return true;
+      }
+
+      setCountdown({
+        days: String(Math.floor(distance / (1000 * 60 * 60 * 24))).padStart(
+          2,
+          "0",
+        ),
+
+        hours: String(Math.floor((distance / (1000 * 60 * 60)) % 24)).padStart(
+          2,
+          "0",
+        ),
+
+        minutes: String(Math.floor((distance / (1000 * 60)) % 60)).padStart(
+          2,
+          "0",
+        ),
+
+        seconds: String(Math.floor((distance / 1000) % 60)).padStart(2, "0"),
+      });
+
+      return false;
+    };
+
+    const isExpired = updateCountdown();
+
+    if (isExpired) return;
+
+    const timer = window.setInterval(() => {
+      const isExpired = updateCountdown();
+
+      if (isExpired) {
+        window.clearInterval(timer);
+      }
+    }, 1000);
+
+    return () => window.clearInterval(timer);
+  }, []);
 
   // Geser slider berdasarkan lebar satu kartu testimonial.
   const scrollTestimonials = (direction) => {
@@ -257,6 +326,76 @@ const ExReview = ({ theme }) => {
 
             <span className="ex-review__nav-label">PRE-LOVED / 2026</span>
           </nav>
+
+          {/* ALL SOLD OUT NOTICE */}
+          {allSoldOut && (
+            <section className="ex-review__empty">
+              <span className="ex-review__eyebrow">PRE-LOVED / CLOSED</span>
+
+              <h2>
+                ALL ITEMS
+                <br />
+                SOLD OUT<span>.</span>
+              </h2>
+
+              <p>
+                Everything from this drop has found a new home. Thank you for
+                the support, and stay tuned for the next drop.
+              </p>
+
+              <div className="ex-review__next-drop">
+                <div className="ex-review__next-drop-copy">
+                  <span className="ex-review__next-drop-label">
+                    NEXT PRE-LOVED DROP
+                  </span>
+
+                  <strong className="ex-review__next-drop-title">
+                    COMING SOON<span>.</span>
+                  </strong>
+                </div>
+
+                {/* COUNTDOWN */}
+                <div
+                  className="ex-review__next-drop-countdown"
+                  aria-label="Next drop countdown"
+                >
+                  {[
+                    {
+                      label: "DAYS",
+                      value: countdown?.days ?? "--",
+                    },
+                    {
+                      label: "HOURS",
+                      value: countdown?.hours ?? "--",
+                    },
+                    {
+                      label: "MINS",
+                      value: countdown?.minutes ?? "--",
+                    },
+                    {
+                      label: "SECS",
+                      value: countdown?.seconds ?? "--",
+                    },
+                  ].map((unit) => (
+                    <div className="ex-review__next-drop-unit" key={unit.label}>
+                      <strong>{unit.value}</strong>
+                      <span>{unit.label}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <a
+                href="https://wa.me/6285179583850"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ex-review__shop-count ex-review__ask-admin"
+              >
+                CONTACT ADMIN
+                <FiArrowUpRight />
+              </a>
+            </section>
+          )}
 
           {/* AVAILABLE & BOOKED ITEMS */}
           {currentDrops.map((drop) => (
@@ -525,8 +664,7 @@ const ExReview = ({ theme }) => {
               </blockquote>
             )}
 
-            {/* PRODUCT PHOTO + WHATSAPP SCREENSHOT
-                Both assets belong to the same buyer review. */}
+            {/* PRODUCT PHOTO + WHATSAPP SCREENSHOT */}
             <div className="ex-review__detail-gallery">
               {activeImage.productImage && (
                 <figure className="ex-review__detail-item">
