@@ -143,9 +143,9 @@
   justify-content: center;
   gap: 6px;
   padding: 9px 12px;
-  border: 1px solid var(--ex-border);
-  background: transparent;
-  color: var(--ex-text);
+  border: 1px solid var(--ex-text);
+  background: var(--ex-text);
+  color: var(--ex-bg);
   font-family: "Space Grotesk", sans-serif;
   font-size: 10px;
   font-weight: 700;
@@ -164,9 +164,9 @@
 }
 
 .ex-review__ask-admin:hover {
-  border-color: var(--ex-text);
-  background: var(--ex-text);
-  color: var(--ex-bg);
+  border-color: var(--ex-border);
+  background: transparent;
+  color: var(--ex-text);
 }
 
 /* =========================================================
