@@ -179,7 +179,7 @@ const rawDrops = [
                 name: "BM24",
                 category: "WIRELESS MOUSE",
                 type: "EX-REVIEW",
-                status: "AVAILABLE",
+                status: "SOLD OUT",
                 usedFor: "Used for review",
                 price: "Rp275.000",
                 shopeePrice: "BY REQUEST",

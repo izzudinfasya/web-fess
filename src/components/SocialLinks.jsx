@@ -8,7 +8,7 @@ import "./sociallinks.css";
 const socialData = {
   TikTok: {
     icon: <FaTiktok />,
-    value: "15.5K",
+    value: "15.9K",
     label: "Followers",
   },
   Instagram: {
