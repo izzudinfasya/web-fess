@@ -1,10 +1,16 @@
+/* =========================================
+   CONTENT SCHEDULE - BASE
+========================================= */
 .content-schedule {
-  --ex-bg: var(--page-bg, #050505);
-  --ex-text: var(--text, #f5f5f5);
-  --ex-border: var(--border, #252525);
-  --ex-muted: var(--muted, #666);
+  --ex-bg: var(--dash-bg, #080808);
+  --ex-text: var(--dash-text, #f5f5f5);
+  --ex-border: var(--dash-border, #252525);
+  --ex-muted: var(--dash-muted, #777);
 
-  min-height: 100vh;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 100%;
+  flex: 1;
   padding: 38px;
   background: var(--ex-bg);
   color: var(--ex-text);
@@ -30,7 +36,7 @@
 }
 
 .content-schedule__container {
-  width: min(1200px, 100%);
+  width: 100%;
   margin: 0 auto;
   animation: cs-content-enter 0.35s ease both;
 }
@@ -61,9 +67,9 @@
 
 .cs-header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 20px;
+  justify-content: space-between;
+  gap: 24px;
   padding-bottom: 25px;
   border-bottom: 1px solid var(--ex-border);
 }
@@ -87,21 +93,47 @@
   line-height: 1.6;
 }
 
-.cs-header__date {
-  display: flex;
+/* HEADER ADD BUTTON */
+
+.cs-header__add-button {
+  display: inline-flex;
   align-items: center;
-  gap: 9px;
-  padding: 11px 14px;
-  border: 1px solid var(--ex-border);
-  color: var(--ex-text);
-  font-size: 11px;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--ex-text);
+  border-radius: 4px;
+  background: var(--ex-text);
+  color: var(--ex-bg);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease,
+    opacity 0.2s ease;
 }
 
-.cs-header__date svg {
+.cs-header__add-button svg {
   width: 14px;
   height: 14px;
   flex-shrink: 0;
+}
+
+.cs-header__add-button:hover:not(:disabled) {
+  background: transparent;
+  color: var(--ex-text);
+  transform: translateY(-1px);
+}
+
+.cs-header__add-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 /* =========================================
@@ -280,7 +312,7 @@
   background: rgba(128, 128, 128, 0.12);
 }
 
-/* STATUS COLORS */
+/* CALENDAR STATUS */
 
 .cs-calendar__indicators {
   display: flex;
@@ -296,14 +328,14 @@
   border-radius: 50%;
 }
 
-/* PLANNED - YELLOW */
+/* PLANNED */
 
 .cs-calendar__indicators .is-planned,
 .cs-calendar__legend .is-planned {
   background: #facc15;
 }
 
-/* UPLOADED - GREEN */
+/* UPLOADED */
 
 .cs-calendar__indicators .is-posted,
 .cs-calendar__legend .is-posted {
@@ -548,40 +580,6 @@
   cursor: not-allowed;
 }
 
-/* =========================================
-   ADD CONTENT BUTTON
-========================================= */
-
-.cs-add-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  padding: 13px;
-  border: 1px solid var(--ex-text);
-  background: var(--ex-text);
-  color: var(--ex-bg);
-  font-family: inherit;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  cursor: pointer;
-  transition:
-    background 0.2s ease,
-    color 0.2s ease;
-}
-
-.cs-add-button:hover {
-  background: transparent;
-  color: var(--ex-text);
-}
-
-.cs-add-button svg {
-  width: 14px;
-  height: 14px;
-}
-
 .cs-limit {
   padding: 13px 8px;
   border: 1px solid var(--ex-border);
@@ -593,86 +591,175 @@
 }
 
 /* =========================================
-   ADD CONTENT FORM
+   ADD CONTENT MODAL
 ========================================= */
 
-.cs-form {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-width: 0;
-  margin-top: 15px;
-  padding: 15px;
-  border: 1px solid var(--ex-border);
-  animation: cs-form-enter 0.2s ease;
+body.cs-modal-open {
+  overflow: hidden;
+  overscroll-behavior: none;
 }
 
-@keyframes cs-form-enter {
-  from {
-    opacity: 0;
-    transform: translateY(5px);
-  }
+.cs-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
 
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.cs-form__header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 7px;
+  justify-content: center;
+
+  padding: 24px;
+
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+
+  animation: cs-modal-fade 0.2s ease both;
 }
 
-.cs-form__header span,
-.cs-form label {
-  color: var(--ex-muted);
+.cs-modal {
+  width: min(100%, 590px);
+  max-height: min(88vh, 900px);
+  max-height: min(88dvh, 900px);
+
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  padding: 0;
+
+  border: 1px solid #333333;
+  border-radius: 7px;
+
+  background: #101010;
+  color: #f5f5f5;
+
+  box-shadow: 0 25px 100px rgba(0, 0, 0, 0.5);
+
+  animation: cs-modal-enter 0.25s ease both;
+}
+
+/* =========================================
+   MODAL HEADER
+========================================= */
+
+.cs-modal__header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+
+  padding: 25px 27px 21px;
+  margin: 0;
+
+  border-bottom: 1px solid #292929;
+  background: #101010;
+}
+
+.cs-modal__header .cs-eyebrow {
+  margin-bottom: 8px;
+  color: #777777;
   font-size: 9px;
   font-weight: 700;
-  letter-spacing: 0.09em;
+  letter-spacing: 2px;
 }
 
-.cs-form__header button {
-  display: grid;
-  place-items: center;
-  width: 25px;
-  height: 25px;
-  border: 0;
+.cs-modal__header h2 {
+  margin: 0;
+  color: #f5f5f5;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.7px;
+}
+
+.cs-modal__header h2 span {
+  color: #777777;
+}
+
+.cs-modal__header p {
+  margin: 7px 0 0;
+  color: #777777;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.cs-modal__close {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+
+  width: 34px;
+  height: 34px;
+
+  border: 1px solid #333333;
+  border-radius: 4px;
+
   background: transparent;
-  color: var(--ex-text);
+  color: #aaaaaa;
+
   cursor: pointer;
+  transition: 0.2s ease;
 }
 
-.cs-form__header svg {
-  width: 14px;
-  height: 14px;
+.cs-modal__close:hover {
+  border-color: #777777;
+  color: #ffffff;
 }
 
-/* TEXT INPUT */
+.cs-modal__close svg {
+  width: 16px;
+  height: 16px;
+}
 
-.cs-form > input:not([type="time"]) {
+/* =========================================
+   MODAL FORM
+========================================= */
+
+.cs-modal__form {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 24px 27px 27px;
+}
+
+.cs-modal__form > label {
+  margin-top: 7px;
+  color: #a3a3a3;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.cs-modal__form > input {
   width: 100%;
   min-width: 0;
-  min-height: 43px;
-  padding: 11px 12px;
-  border: 1px solid var(--ex-border);
-  border-radius: 0;
+  min-height: 41px;
+
+  padding: 10px 12px;
+
+  border: 1px solid #303030;
+  border-radius: 4px;
   outline: none;
-  background: var(--ex-bg);
-  color: var(--ex-text);
-  font-size: 12px;
+
+  background: #090909;
+  color: #eeeeee;
+
+  font-size: 11px;
   transition: border-color 0.2s ease;
 }
 
-.cs-form > input:not([type="time"]):focus {
-  border-color: var(--ex-text);
+.cs-modal__form > input:focus {
+  border-color: #777777;
+  outline: none;
 }
 
-.cs-form > input::placeholder {
-  color: var(--ex-muted);
-  opacity: 0.75;
+.cs-modal__form > input::placeholder {
+  color: #626262;
+  opacity: 1;
 }
 
 /* =========================================
@@ -682,7 +769,8 @@
 .cs-platform-options {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 7px;
+  gap: 8px;
+
   width: 100%;
   margin-bottom: 8px;
 }
@@ -691,32 +779,35 @@
   display: flex;
   align-items: center;
   gap: 9px;
+
   min-width: 0;
-  min-height: 42px;
-  padding: 10px;
-  border: 1px solid var(--ex-border);
-  border-radius: 0;
-  background: transparent;
-  color: var(--ex-muted);
+  min-height: 41px;
+
+  padding: 10px 12px;
+
+  border: 1px solid #303030;
+  border-radius: 4px;
+
+  background: #090909;
+  color: #aaaaaa;
+
   font-size: 11px;
   font-weight: 600;
   text-align: left;
+
   cursor: pointer;
-  transition:
-    background 0.2s ease,
-    color 0.2s ease,
-    border-color 0.2s ease;
+  transition: 0.2s ease;
 }
 
 .cs-platform-option:hover:not(:disabled) {
-  border-color: var(--ex-text);
-  color: var(--ex-text);
+  border-color: #777777;
+  color: #ffffff;
 }
 
 .cs-platform-option.is-active {
-  border-color: var(--ex-text);
-  background: var(--ex-text);
-  color: var(--ex-bg);
+  border-color: #f1f1f1;
+  background: #f1f1f1;
+  color: #080808;
 }
 
 .cs-platform-option:disabled {
@@ -725,142 +816,214 @@
 }
 
 .cs-platform-option__indicator {
-  flex-shrink: 0;
+  flex: 0 0 auto;
   width: 8px;
   height: 8px;
+
   border: 1px solid currentColor;
   border-radius: 50%;
-  transition: background 0.2s ease;
 }
 
 .cs-platform-option.is-active .cs-platform-option__indicator {
-  background: var(--ex-bg);
-  border-color: var(--ex-bg);
+  border-color: #080808;
+  background: #080808;
 }
 
 /* =========================================
-   UPLOAD TIME FIELD
+   DATE & TIME FIELDS
 ========================================= */
 
-.cs-time-field {
-  position: relative;
+.cs-modal__field {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+
   width: 100%;
-  min-height: 48px;
+  min-height: 41px;
+
   padding: 0 12px;
-  border: 1px solid var(--ex-border);
-  background: var(--ex-bg);
-  cursor: pointer;
+
+  border: 1px solid #303030;
+  border-radius: 4px;
+
+  background: #090909;
   transition: border-color 0.2s ease;
 }
 
-.cs-time-field:hover,
-.cs-time-field:focus-within {
-  border-color: var(--ex-text);
+.cs-modal__field:hover,
+.cs-modal__field:focus-within {
+  border-color: #777777;
 }
 
-.cs-time-field > svg {
-  flex-shrink: 0;
-  width: 16px;
-  height: 16px;
-  color: var(--ex-muted);
+.cs-modal__field > svg {
+  flex: 0 0 auto;
+  width: 15px;
+  height: 15px;
+  color: #777777;
   pointer-events: none;
 }
 
-.cs-form .cs-time-field input[type="time"] {
+.cs-modal__field input {
   flex: 1;
   width: 100%;
   min-width: 0;
-  min-height: 46px;
+  min-height: 41px;
+
   padding: 0;
   border: 0;
-  border-radius: 0;
   outline: none;
+
   background: transparent;
-  color: var(--ex-text);
-  font-size: 13px;
-  cursor: pointer;
-  color-scheme: inherit;
-  appearance: auto;
-  -webkit-appearance: auto;
+  color: #eeeeee;
+
+  font-size: 11px;
+  font-family: inherit;
 }
 
-.cs-form .cs-time-field input[type="time"]:focus {
-  border: 0;
+.cs-modal__field input:focus {
   outline: none;
 }
 
-.cs-time-field input[type="time"]::-webkit-calendar-picker-indicator {
-  display: none;
-  -webkit-appearance: none;
-}
-
-.cs-time-field input[type="time"]::-webkit-clear-button,
-.cs-time-field input[type="time"]::-webkit-inner-spin-button {
-  display: none;
-}
-
-.cs-time-field input[type="time"]::-webkit-datetime-edit {
+.cs-modal__field input[type="date"],
+.cs-modal__field input[type="time"] {
+  color-scheme: dark;
   cursor: pointer;
 }
 
-.cs-time-field input[type="time"]:disabled {
+.cs-modal__field input:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
 /* =========================================
-   FORM SUBMIT
+   MODAL SUBMIT BUTTON
 ========================================= */
 
-.cs-form__submit {
+.cs-modal__submit {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+
   width: 100%;
-  margin-top: 7px;
-  padding: 13px 12px;
-  border: 1px solid var(--ex-text);
-  background: var(--ex-text);
-  color: var(--ex-bg);
-  font-size: 9px;
+  min-height: 39px;
+
+  margin-top: 12px;
+  padding: 0 14px;
+
+  border: 1px solid #f1f1f1;
+  border-radius: 4px;
+
+  background: #f1f1f1;
+  color: #080808;
+
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.09em;
+
   cursor: pointer;
-  transition:
-    background 0.2s ease,
-    color 0.2s ease,
-    opacity 0.2s ease;
+  transition: 0.2s ease;
 }
 
-.cs-form__submit:hover:not(:disabled) {
-  background: transparent;
-  color: var(--ex-text);
+.cs-modal__submit:hover:not(:disabled) {
+  border-color: #ffffff;
+  background: #ffffff;
 }
 
-.cs-form__submit:disabled {
+.cs-modal__submit:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
-.cs-form__submit svg {
+.cs-modal__submit svg {
   width: 14px;
   height: 14px;
 }
 
 /* =========================================
-   THEME
+   MODAL ANIMATIONS
 ========================================= */
 
-:root[data-theme="dark"] .content-schedule {
-  color-scheme: dark;
+@keyframes cs-modal-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
-:root[data-theme="light"] .content-schedule {
-  color-scheme: light;
+@keyframes cs-modal-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.99);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes cs-modal-sheet-enter {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================
+   MODAL RESPONSIVE
+========================================= */
+
+@media (max-width: 760px) {
+  .cs-modal-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .cs-modal {
+    width: 100%;
+    max-height: 92dvh;
+
+    border-radius: 10px 10px 0 0;
+    border-bottom: 0;
+
+    animation-name: cs-modal-sheet-enter;
+  }
+
+  .cs-modal__header {
+    padding: 22px 20px 18px;
+  }
+
+  .cs-modal__form {
+    padding: 20px;
+  }
+
+  .cs-modal__header h2 {
+    font-size: 19px;
+  }
+}
+
+@media (max-width: 520px) {
+  .cs-platform-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .cs-platform-option {
+    padding: 10px;
+    font-size: 10px;
+  }
+
+  .cs-modal__form {
+    gap: 10px;
+  }
 }
 
 /* =========================================
@@ -913,28 +1076,13 @@
 }
 
 /* =========================================
-   FOOTER
-========================================= */
-
-.cs-footer {
-  display: flex;
-  justify-content: space-between;
-  gap: 15px;
-  margin-top: 45px;
-  padding-top: 18px;
-  border-top: 1px solid var(--ex-border);
-  color: var(--ex-muted);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-}
-
-/* =========================================
    RESPONSIVE - TABLET
 ========================================= */
 
 @media (max-width: 800px) {
   .content-schedule {
+    width: 100%;
+    min-height: 100%;
     padding: 45px 18px 35px;
   }
 
@@ -962,25 +1110,39 @@
 
 @media (max-width: 520px) {
   .content-schedule {
+    width: 100%;
+    min-height: 100%;
     padding: 35px 14px;
   }
 
   .cs-header {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 20px;
-    padding-bottom: 28px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
   }
 
   .cs-header h1 {
-    font-size: 34px;
+    font-size: clamp(23px, 6vw, 30px);
     line-height: 1.2;
     letter-spacing: -1.2px;
   }
 
-  .cs-header__date {
-    align-self: flex-start;
+  .cs-header p {
+    max-width: 220px;
     font-size: 10px;
+  }
+
+  .cs-header__add-button {
+    min-height: 35px;
+    gap: 5px;
+    padding: 0 9px;
+    font-size: 9px;
+  }
+
+  .cs-header__add-button svg {
+    width: 12px;
+    height: 12px;
   }
 
   .cs-stats {
@@ -1046,10 +1208,6 @@
     font-size: 42px;
   }
 
-  .cs-form {
-    padding: 12px;
-  }
-
   .cs-platform-options {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px;
@@ -1061,10 +1219,13 @@
     font-size: 10px;
   }
 
-  .cs-footer {
-    flex-direction: column;
-    gap: 8px;
-    font-size: 8px;
+  .cs-modal__header {
+    padding-bottom: 18px;
+    margin-bottom: 17px;
+  }
+
+  .cs-modal__header h2 {
+    font-size: 21px;
   }
 
   .cs-loading-screen {
@@ -1078,8 +1239,29 @@
 
 @media (max-width: 360px) {
   .content-schedule {
+    width: 100%;
+    min-height: 100%;
     padding-right: 10px;
     padding-left: 10px;
+  }
+
+  .cs-header {
+    gap: 8px;
+  }
+
+  .cs-header h1 {
+    font-size: 22px;
+  }
+
+  .cs-header p {
+    font-size: 9px;
+  }
+
+  .cs-header__add-button {
+    min-height: 32px;
+    gap: 4px;
+    padding: 0 7px;
+    font-size: 8px;
   }
 
   .cs-calendar {
@@ -1114,6 +1296,10 @@
   .cs-detail {
     padding: 13px;
   }
+
+  .cs-modal {
+    padding: 19px 14px;
+  }
 }
 
 /* =========================================
@@ -1125,7 +1311,15 @@
     animation-duration: 1.8s;
   }
 
-  .content-schedule__container {
+  .content-schedule__container,
+  .cs-modal-overlay,
+  .cs-modal {
     animation: none;
+  }
+
+  .cs-header__add-button,
+  .cs-calendar__day,
+  .cs-calendar__navigation button {
+    transition: none;
   }
 }

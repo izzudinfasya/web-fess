@@ -179,6 +179,14 @@
   font-weight: 600;
 }
 
+/* CREATOR PROFILE HEADING DIVIDER */
+
+.profile-card-heading--creator {
+  padding-bottom: 20px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid #292929;
+}
+
 /* =========================================
    AVATAR
 ========================================= */
@@ -419,6 +427,23 @@
 }
 
 /* =========================================
+   PAGE ENTRANCE ANIMATION
+========================================= */
+
+.profile-page form {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.55s ease,
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.profile-page--visible form {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* =========================================
    TABLET
 ========================================= */
 
@@ -454,6 +479,11 @@
     margin-bottom: 22px;
   }
 
+  .profile-card-heading--creator {
+    padding-bottom: 18px;
+    margin-bottom: 20px;
+  }
+
   .profile-avatar-section {
     gap: 13px;
   }
@@ -486,6 +516,13 @@
 @media (prefers-reduced-motion: reduce) {
   .profile-spinner {
     animation-duration: 1.8s;
+  }
+
+  .profile-page form {
+    animation: none;
+    transition: none;
+    opacity: 1;
+    transform: none;
   }
 
   .profile-save-button,

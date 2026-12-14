@@ -1,21 +1,57 @@
 /* ========================================
-   LOGIN PAGE
+   LOGIN PAGE — MONOCHROME EDITORIAL
 ======================================== */
 
 .cs-auth-page,
 .cs-auth-loading {
+  --login-bg: #080808;
+  --login-card: #101010;
+  --login-text: #f5f5f5;
+  --login-muted: #777;
+  --login-border: #292929;
+
   min-height: 100vh;
   display: grid;
   place-items: center;
   padding: 24px;
-  background: var(--page-bg, #050505);
-  color: var(--text, #f5f5f5);
+  background: var(--login-bg);
+  color: var(--login-text);
   font-family: inherit;
 }
 
 .cs-auth-page {
   position: relative;
+  isolation: isolate;
   overflow: hidden;
+}
+
+/* BACKGROUND */
+
+.cs-auth-page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 58px 58px;
+  mask-image: linear-gradient(to bottom, black, transparent 85%);
+  pointer-events: none;
+}
+
+.cs-auth-page::after {
+  content: "";
+  position: absolute;
+  width: 500px;
+  height: 500px;
+  top: -280px;
+  right: -180px;
+  z-index: -1;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.055);
+  filter: blur(110px);
+  pointer-events: none;
 }
 
 /* ========================================
@@ -23,11 +59,22 @@
 ======================================== */
 
 .cs-auth-card {
+  position: relative;
   width: 100%;
-  max-width: 390px;
+  max-width: 430px;
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 25px;
+  padding: 40px;
+
+  border: 1px solid #303030;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.035), transparent 50%),
+    var(--login-card);
+
+  box-shadow:
+    0 30px 100px rgba(0, 0, 0, 0.5),
+    inset 0 1px rgba(255, 255, 255, 0.04);
 
   animation: cs-login-enter 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
 
@@ -35,6 +82,29 @@
     opacity 0.4s ease,
     transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
     filter 0.4s ease;
+}
+
+/* Top detail */
+
+.cs-auth-card::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 40px;
+  width: 65px;
+  height: 2px;
+  background: #f5f5f5;
+}
+
+.cs-auth-card::after {
+  content: "F / 001";
+  position: absolute;
+  top: 42px;
+  right: 40px;
+  color: #666;
+  font-family: monospace;
+  font-size: 9px;
+  letter-spacing: 0.12em;
 }
 
 .cs-auth-page.is-transitioning .cs-auth-card {
@@ -49,17 +119,28 @@
 ======================================== */
 
 .cs-auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--login-text);
   font-size: 17px;
   font-weight: 800;
   letter-spacing: -0.8px;
 
   animation: cs-login-item 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
-
   animation-delay: 0.12s;
 }
 
+.cs-auth-brand::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: #f5f5f5;
+}
+
 .cs-auth-brand span {
-  opacity: 0.5;
+  color: #777;
+  opacity: 1;
 }
 
 /* ========================================
@@ -67,23 +148,38 @@
 ======================================== */
 
 .cs-auth-heading {
-  animation: cs-login-item 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  position: relative;
+  padding-top: 12px;
 
+  animation: cs-login-item 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: 0.2s;
 }
 
+.cs-auth-heading::before {
+  content: "PRIVATE WORKSPACE / ACCESS REQUIRED";
+  display: block;
+  margin-bottom: 18px;
+  color: #888;
+  font-family: monospace;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+}
+
 .cs-auth-heading h1 {
-  margin: 0 0 8px;
-  font-size: 30px;
-  font-weight: 700;
-  letter-spacing: -1.4px;
+  margin: 0 0 10px;
+  font-size: clamp(34px, 5vw, 42px);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -2px;
 }
 
 .cs-auth-heading p,
 .cs-auth-footer {
   margin: 0;
-  color: var(--muted, #888);
-  font-size: 13px;
+  color: var(--login-muted);
+  font-size: 12px;
+  line-height: 1.7;
 }
 
 /* ========================================
@@ -93,7 +189,7 @@
 .cs-auth-field {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 10px;
 
   animation: cs-login-item 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -107,34 +203,47 @@
 }
 
 .cs-auth-field label {
-  font-size: 12px;
+  color: #c5c5c5;
+  font-family: monospace;
+  font-size: 10px;
   font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .cs-auth-field input {
   width: 100%;
   box-sizing: border-box;
-  padding: 13px 14px;
+  padding: 15px 16px;
 
-  border: 1px solid var(--border, #292929);
-  border-radius: 8px;
+  border: 1px solid #303030;
+  border-radius: 2px;
 
   outline: none;
-  background: transparent;
-  color: var(--text, #f5f5f5);
+  background: #0a0a0a;
+  color: var(--login-text);
 
   font: inherit;
   font-size: 13px;
 
-  transition: border-color 0.2s ease;
+  transition:
+    border-color 0.25s ease,
+    background 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.cs-auth-field input:hover {
+  border-color: #555;
 }
 
 .cs-auth-field input:focus {
-  border-color: var(--text, #f5f5f5);
+  border-color: #aaa;
+  background: #111;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.035);
 }
 
 .cs-auth-field input::placeholder {
-  color: var(--muted, #777);
+  color: #555;
 }
 
 .cs-auth-field input:disabled {
@@ -147,12 +256,12 @@
 ======================================== */
 
 .cs-auth-error {
-  padding: 11px 12px;
-
-  border: 1px solid #b94a4a;
-  border-radius: 7px;
-
-  color: #e58b8b;
+  padding: 12px 14px;
+  border: 1px solid #704747;
+  border-left: 2px solid #c77;
+  border-radius: 2px;
+  background: rgba(180, 100, 100, 0.06);
+  color: #d99;
   font-size: 12px;
   line-height: 1.5;
 
@@ -164,33 +273,51 @@
 ======================================== */
 
 .cs-auth-submit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+
   width: 100%;
-  padding: 14px;
+  padding: 16px 17px;
 
-  border: 1px solid var(--text, #f5f5f5);
-  border-radius: 8px;
+  border: 1px solid #f5f5f5;
+  border-radius: 2px;
 
-  background: var(--text, #f5f5f5);
-  color: var(--page-bg, #050505);
+  background: #f5f5f5;
+  color: #080808;
 
   font: inherit;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
 
   cursor: pointer;
 
   transition:
-    opacity 0.2s ease,
-    transform 0.2s ease;
+    background 0.25s ease,
+    color 0.25s ease,
+    transform 0.25s ease;
 
   animation: cs-login-item 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
-
   animation-delay: 0.5s;
 }
 
+.cs-auth-submit::after {
+  content: "↗";
+  font-size: 17px;
+  font-weight: 400;
+  transition: transform 0.25s ease;
+}
+
 .cs-auth-submit:hover:not(:disabled) {
-  opacity: 0.85;
-  transform: translateY(-1px);
+  background: transparent;
+  color: #f5f5f5;
+}
+
+.cs-auth-submit:hover:not(:disabled)::after {
+  transform: translate(3px, -3px);
 }
 
 .cs-auth-submit:active:not(:disabled) {
@@ -207,11 +334,14 @@
 ======================================== */
 
 .cs-auth-footer {
+  padding-top: 17px;
+  border-top: 1px solid #292929;
   text-align: center;
-  font-size: 11px;
+  font-family: monospace;
+  font-size: 9px;
+  letter-spacing: 0.04em;
 
   animation: cs-login-item 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
-
   animation-delay: 0.6s;
 }
 
@@ -220,8 +350,10 @@
 ======================================== */
 
 .cs-auth-loading {
-  font-size: 13px;
-  color: var(--muted, #888);
+  font-family: monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--login-muted);
 }
 
 /* ========================================
@@ -251,6 +383,41 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+/* ========================================
+   MOBILE
+======================================== */
+
+@media (max-width: 520px) {
+  .cs-auth-page,
+  .cs-auth-loading {
+    padding: 20px;
+  }
+
+  .cs-auth-card {
+    max-width: 420px;
+    padding: 32px 24px;
+    gap: 23px;
+  }
+
+  .cs-auth-card::before {
+    left: 24px;
+  }
+
+  .cs-auth-card::after {
+    top: 34px;
+    right: 24px;
+    font-size: 8px;
+  }
+
+  .cs-auth-heading h1 {
+    font-size: 35px;
+  }
+
+  .cs-auth-page::before {
+    background-size: 38px 38px;
   }
 }
 

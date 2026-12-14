@@ -14,6 +14,7 @@ import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import ContentSchedule from "./pages/ContentSchedule";
 import Profile from "./pages/Profile";
+import BrandCollaboration from "./pages/BrandCollaboration";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 import DashboardLayout from "./components/DashboardLayout";
@@ -174,6 +175,8 @@ const App = () => {
 
           {/* PROFILE */}
           <Route path="profile" element={<Profile theme={theme} />} />
+
+          <Route path="brand-collaboration" element={<BrandCollaboration />} />
         </Route>
 
         {/* FALLBACK */}

@@ -6,6 +6,8 @@ import {
   FiClock,
   FiArrowUpRight,
   FiPlus,
+  FiBriefcase,
+  FiVideo,
 } from "react-icons/fi";
 
 import { supabase } from "../lib/supabase";
@@ -29,14 +31,59 @@ const formatScheduleDate = (dateString) => {
   });
 };
 
+const getDaysUntilDeadline = (dateString) => {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const deadline = new Date(`${dateString}T00:00:00`);
+
+  return Math.round((deadline - today) / 86400000);
+};
+
+const getDeadlineLabel = (days) => {
+  if (days < 0) {
+    return { label: "OVERDUE", type: "overdue" };
+  }
+
+  if (days === 0) {
+    return { label: "DUE TODAY", type: "today" };
+  }
+
+  if (days === 1) {
+    return { label: "H-1", type: "urgent" };
+  }
+
+  if (days === 3) {
+    return { label: "H-3", type: "urgent" };
+  }
+
+  return {
+    label: `IN ${days} DAYS`,
+    type: "upcoming",
+  };
+};
+
+const formatDeadlineDate = (dateString) => {
+  return new Date(`${dateString}T00:00:00`).toLocaleDateString("en-US", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+};
+
 const Dashboard = () => {
   const [stats, setStats] = useState({
     total: 0,
     uploaded: 0,
     upcoming: 0,
+    activeCollabs: 0,
+    completedVideos: 0,
+    totalVideos: 0,
   });
 
   const [upcomingPosts, setUpcomingPosts] = useState([]);
+  const [upcomingCollaborations, setUpcomingCollaborations] = useState([]);
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -46,6 +93,19 @@ const Dashboard = () => {
     month: "long",
     year: "numeric",
   });
+
+  // GROUP UPCOMING POSTS BY DATE
+  const groupedUpcomingPosts = upcomingPosts.reduce((groups, post) => {
+    const date = post.scheduled_date;
+
+    if (!groups[date]) {
+      groups[date] = [];
+    }
+
+    groups[date].push(post);
+
+    return groups;
+  }, {});
 
   useEffect(() => {
     let mounted = true;
@@ -66,18 +126,23 @@ const Dashboard = () => {
           throw new Error("Please sign in again.");
         }
 
-        const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+        const currentDate = new Date();
 
-        const nextMonthStart = new Date(
-          today.getFullYear(),
-          today.getMonth() + 1,
+        const monthStart = new Date(
+          currentDate.getFullYear(),
+          currentDate.getMonth(),
           1,
         );
 
-        const todayKey = getDateKey(today);
+        const nextMonthStart = new Date(
+          currentDate.getFullYear(),
+          currentDate.getMonth() + 1,
+          1,
+        );
+
+        const todayKey = getDateKey(currentDate);
 
         // CONTENT SUMMARY THIS MONTH
-
         const { data: monthPosts, error: monthError } = await supabase
           .from("content_posts")
           .select("id, status")
@@ -94,7 +159,6 @@ const Dashboard = () => {
         ).length;
 
         // UPCOMING CONTENT
-
         const { data: upcoming, error: upcomingError } = await supabase
           .from("content_posts")
           .select("id, title, scheduled_date, upload_time, platform, status")
@@ -103,9 +167,56 @@ const Dashboard = () => {
           .gte("scheduled_date", todayKey)
           .order("scheduled_date", { ascending: true })
           .order("upload_time", { ascending: true })
-          .limit(5);
+          .limit(7);
 
         if (upcomingError) throw upcomingError;
+
+        // ACTIVE COLLABORATIONS + DELIVERABLES
+        const { data: collaborations, error: collaborationError } =
+          await supabase
+            .from("collaborations")
+            .select(
+              `
+            id,
+            product_name,
+            deadline,
+            status,
+            sow_count,
+            collaboration_deliverables (
+              id,
+              is_completed
+            )
+          `,
+            )
+            .eq("user_id", user.id)
+            .neq("status", "completed");
+
+        if (collaborationError) throw collaborationError;
+
+        const activeCollaborations = collaborations || [];
+
+        // COLLABORATION STATISTICS
+        const totalVideos = activeCollaborations.reduce(
+          (sum, item) => sum + (item.sow_count || 0),
+          0,
+        );
+
+        const completedVideoCount = activeCollaborations.reduce((sum, item) => {
+          const completed = (item.collaboration_deliverables || []).filter(
+            (video) => video.is_completed,
+          ).length;
+
+          return sum + completed;
+        }, 0);
+
+        // Cap completed count to total SOW in case bonus deliverables exist.
+        const completedVideos = Math.min(completedVideoCount, totalVideos);
+
+        // UPCOMING COLLABORATION DEADLINES
+        const deadlineItems = activeCollaborations
+          .filter((item) => item.deadline)
+          .sort((a, b) => a.deadline.localeCompare(b.deadline))
+          .slice(0, 7);
 
         if (!mounted) return;
 
@@ -113,14 +224,18 @@ const Dashboard = () => {
           total: posts.length,
           uploaded,
           upcoming: posts.length - uploaded,
+          activeCollabs: activeCollaborations.length,
+          completedVideos,
+          totalVideos,
         });
 
         setUpcomingPosts(upcoming || []);
-      } catch (error) {
-        console.error("Failed to load dashboard:", error);
+        setUpcomingCollaborations(deadlineItems);
+      } catch (err) {
+        console.error("Failed to load dashboard:", err);
 
         if (mounted) {
-          setError(error.message || "Failed to load dashboard.");
+          setError(err.message || "Failed to load dashboard.");
         }
       } finally {
         if (mounted) {
@@ -136,11 +251,20 @@ const Dashboard = () => {
     };
   }, []);
 
-  return (
-    <div className="dashboard-overview">
-      {/* PAGE HEADING */}
+  // LOADING SCREEN
+  if (loading) {
+    return (
+      <main className="dashboard-loading">
+        <span className="dashboard-spinner" />
+        <span>LOADING DASHBOARD</span>
+      </main>
+    );
+  }
 
-      <section className="dashboard-welcome">
+  return (
+    <div className="dashboard-overview dashboard-overview--loaded">
+      {/* PAGE HEADING */}
+      <section className="dashboard-welcome dashboard-animate dashboard-animate--1">
         <div>
           <span className="dashboard-eyebrow">PERSONAL WORKSPACE</span>
 
@@ -161,17 +285,14 @@ const Dashboard = () => {
       </section>
 
       {/* STATS */}
-
-      <section className="dashboard-stats">
+      <section className="dashboard-stats dashboard-animate dashboard-animate--2">
         <article className="dashboard-stat-card">
           <div className="dashboard-stat-card__top">
             <span>TOTAL CONTENT</span>
             <FiCalendar />
           </div>
 
-          <strong>
-            {loading ? "--" : String(stats.total).padStart(2, "0")}
-          </strong>
+          <strong>{String(stats.total).padStart(2, "0")}</strong>
 
           <span className="dashboard-stat-card__description">
             Scheduled in {monthLabel}
@@ -180,13 +301,11 @@ const Dashboard = () => {
 
         <article className="dashboard-stat-card">
           <div className="dashboard-stat-card__top">
-            <span>UPLOADED</span>
+            <span>PUBLISHED</span>
             <FiCheckCircle />
           </div>
 
-          <strong>
-            {loading ? "--" : String(stats.uploaded).padStart(2, "0")}
-          </strong>
+          <strong>{String(stats.uploaded).padStart(2, "0")}</strong>
 
           <span className="dashboard-stat-card__description">
             Successfully published
@@ -195,27 +314,119 @@ const Dashboard = () => {
 
         <article className="dashboard-stat-card">
           <div className="dashboard-stat-card__top">
-            <span>UPCOMING</span>
-            <FiClock />
+            <span>ACTIVE COLLABS</span>
+            <FiBriefcase />
+          </div>
+
+          <strong>{String(stats.activeCollabs).padStart(2, "0")}</strong>
+
+          <span className="dashboard-stat-card__description">
+            Paid + barter collaborations
+          </span>
+        </article>
+
+        <article className="dashboard-stat-card">
+          <div className="dashboard-stat-card__top">
+            <span>VIDEO DELIVERABLES</span>
+            <FiVideo />
           </div>
 
           <strong>
-            {loading ? "--" : String(stats.upcoming).padStart(2, "0")}
+            {String(stats.completedVideos).padStart(2, "0")}
+            <span className="dashboard-stat-total">
+              /{String(stats.totalVideos).padStart(2, "0")}
+            </span>
           </strong>
 
           <span className="dashboard-stat-card__description">
-            Still planned this month
+            Completed video deliverables
           </span>
         </article>
       </section>
 
-      {/* UPCOMING CONTENT */}
+      {/* UPCOMING COLLABORATION DEADLINES */}
+      <section className="dashboard-deadlines dashboard-animate dashboard-animate--3">
+        <div className="dashboard-section-heading">
+          <div>
+            <span className="dashboard-eyebrow">BRAND COLLABORATION</span>
+            <h2>Upcoming deadlines</h2>
+          </div>
 
-      <section className="dashboard-content-section">
+          <Link
+            to="/dashboard/brand-collaboration"
+            className="dashboard-text-link"
+          >
+            View collaborations <FiArrowUpRight />
+          </Link>
+        </div>
+
+        {upcomingCollaborations.length === 0 ? (
+          <div className="dashboard-deadlines-empty">
+            <FiCheckCircle />
+
+            <strong>All caught up</strong>
+
+            <p>No pending collaboration deadlines.</p>
+          </div>
+        ) : (
+          <div className="dashboard-deadlines-list">
+            {upcomingCollaborations.map((item) => {
+              const days = getDaysUntilDeadline(item.deadline);
+              const deadlineStatus = getDeadlineLabel(days);
+
+              const completed = (item.collaboration_deliverables || []).filter(
+                (video) => video.is_completed,
+              ).length;
+
+              const total = item.sow_count || 0;
+
+              const progress =
+                total > 0 ? Math.min((completed / total) * 100, 100) : 0;
+
+              return (
+                <Link
+                  to="/dashboard/brand-collaboration"
+                  className="dashboard-deadline-item"
+                  key={item.id}
+                >
+                  <div className="dashboard-deadline-item__main">
+                    <div className="dashboard-deadline-item__info">
+                      <strong>{item.product_name}</strong>
+
+                      <span>
+                        <FiCalendar />
+                        {formatDeadlineDate(item.deadline)}
+                      </span>
+                    </div>
+
+                    <span
+                      className={`dashboard-deadline-badge dashboard-deadline-badge--${deadlineStatus.type}`}
+                    >
+                      {deadlineStatus.label}
+                    </span>
+                  </div>
+
+                  <div className="dashboard-deadline-item__progress">
+                    <div className="dashboard-deadline-progress">
+                      <span style={{ width: `${progress}%` }} />
+                    </div>
+
+                    <span>
+                      {completed}/{total} VIDEOS
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* UPCOMING CONTENT */}
+      <section className="dashboard-content-section dashboard-animate dashboard-animate--4">
         <div className="dashboard-section-heading">
           <div>
             <span className="dashboard-eyebrow">YOUR CONTENT PIPELINE</span>
-
             <h2>Upcoming content</h2>
           </div>
 
@@ -233,9 +444,7 @@ const Dashboard = () => {
           </div>
         )}
 
-        {loading ? (
-          <div className="dashboard-empty-state">Loading your content...</div>
-        ) : upcomingPosts.length === 0 ? (
+        {upcomingPosts.length === 0 ? (
           <div className="dashboard-empty-state">
             <FiCalendar />
 
@@ -250,22 +459,53 @@ const Dashboard = () => {
             </Link>
           </div>
         ) : (
-          <div className="dashboard-upcoming-list">
-            {upcomingPosts.map((item) => (
-              <article className="dashboard-upcoming-item" key={item.id}>
-                <div className="dashboard-upcoming-date">
-                  <span>{formatScheduleDate(item.scheduled_date)}</span>
-                  <strong>
-                    {item.upload_time ? item.upload_time.slice(0, 5) : "--:--"}
-                  </strong>
+          <div className="dashboard-upcoming-groups">
+            {Object.entries(groupedUpcomingPosts).map(([date, posts]) => (
+              <article className="dashboard-day-group" key={date}>
+                <div className="dashboard-day-group__header">
+                  <div className="dashboard-day-group__date">
+                    <span>{formatScheduleDate(date)}</span>
+
+                    <strong>
+                      {posts.length}{" "}
+                      {posts.length === 1 ? "CONTENT" : "CONTENTS"}
+                    </strong>
+                  </div>
+
+                  <span className="dashboard-day-group__indicator">
+                    {String(posts.length).padStart(2, "0")}
+                  </span>
                 </div>
 
-                <div className="dashboard-upcoming-info">
-                  <strong>{item.title}</strong>
-                  <span>{item.platform}</span>
+                <div className="dashboard-day-group__posts">
+                  {posts.map((item, index) => (
+                    <div className="dashboard-day-post" key={item.id}>
+                      <div className="dashboard-day-post__number">
+                        {String(index + 1).padStart(2, "0")}
+                      </div>
+
+                      <div className="dashboard-day-post__info">
+                        <strong>{item.title}</strong>
+                        <span>{item.platform}</span>
+                      </div>
+
+                      <div className="dashboard-day-post__time">
+                        <FiClock />
+
+                        <span>
+                          {item.upload_time
+                            ? item.upload_time.slice(0, 5)
+                            : "--:--"}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
                 </div>
 
-                <span className="dashboard-planned-badge">PLANNED</span>
+                <div className="dashboard-day-group__footer">
+                  <span>CONTENT SCHEDULE</span>
+                  <span>PLANNED</span>
+                </div>
               </article>
             ))}
           </div>
@@ -273,11 +513,12 @@ const Dashboard = () => {
       </section>
 
       {/* QUICK ACCESS */}
-
-      <section className="dashboard-quick-access">
+      <section className="dashboard-quick-access dashboard-animate dashboard-animate--5">
         <div>
           <span className="dashboard-eyebrow">QUICK ACCESS</span>
+
           <h2>Manage your content</h2>
+
           <p>Keep your publishing schedule organized and stay consistent.</p>
         </div>
 

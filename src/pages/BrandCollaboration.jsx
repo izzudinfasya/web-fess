@@ -1,0 +1,1352 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  FiPlus,
+  FiSearch,
+  FiFilter,
+  FiArrowUpRight,
+  FiCalendar,
+  FiCheck,
+  FiClock,
+  FiPackage,
+  FiVideo,
+  FiX,
+  FiSave,
+  FiTrash2,
+  FiRefreshCw,
+} from "react-icons/fi";
+import { supabase } from "../lib/supabase";
+import "./BrandCollaboration.css";
+
+const TYPE_OPTIONS = [
+  { value: "paid", label: "Paid" },
+  { value: "barter_product", label: "Barter Product" },
+];
+
+const STATUS_OPTIONS = [
+  { value: "all", label: "All Status" },
+  { value: "not_started", label: "Not Started" },
+  { value: "in_progress", label: "In Progress" },
+  { value: "completed", label: "Completed" },
+];
+
+const SORT_OPTIONS = [
+  { value: "newest", label: "Newest First" },
+  { value: "oldest", label: "Oldest First" },
+  { value: "name_asc", label: "Product Name (A-Z)" },
+  { value: "name_desc", label: "Product Name (Z-A)" },
+  { value: "deadline_asc", label: "Deadline (Earliest)" },
+  { value: "deadline_desc", label: "Deadline (Latest)" },
+  { value: "progress_asc", label: "Progress (Lowest)" },
+  { value: "progress_desc", label: "Progress (Highest)" },
+];
+
+const EMPTY_FORM = {
+  product_name: "",
+  collaboration_type: "barter_product",
+  sow_count: 2,
+  deadline: "",
+  notes: "",
+};
+
+const getTypeLabel = (type) => {
+  return (
+    TYPE_OPTIONS.find((item) => item.value === type)?.label ||
+    type?.replaceAll("_", " ") ||
+    "Other"
+  );
+};
+
+const getStatusLabel = (status) => {
+  const labels = {
+    not_started: "Not Started",
+    in_progress: "In Progress",
+    completed: "Completed",
+  };
+
+  return labels[status] || "Not Started";
+};
+
+const formatDate = (date) => {
+  if (!date) return "No deadline";
+
+  return new Date(`${date}T00:00:00`).toLocaleDateString("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+};
+
+const getProgress = (collaboration) => {
+  const deliverables = collaboration.collaboration_deliverables || [];
+  const completed = deliverables.filter((item) => item.is_completed).length;
+
+  return {
+    completed,
+    total: collaboration.sow_count || 0,
+    percentage:
+      collaboration.sow_count > 0
+        ? Math.min((completed / collaboration.sow_count) * 100, 100)
+        : 0,
+  };
+};
+
+function BrandCollaboration() {
+  const [collaborations, setCollaborations] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState("");
+
+  const [search, setSearch] = useState("");
+  const [typeFilter, setTypeFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [sortBy, setSortBy] = useState("newest");
+
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [showDetailModal, setShowDetailModal] = useState(false);
+
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState("");
+
+  const [selectedCollaboration, setSelectedCollaboration] = useState(null);
+  const [deliverables, setDeliverables] = useState([]);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailSaving, setDetailSaving] = useState(false);
+  const [detailError, setDetailError] = useState("");
+  const [detailSuccess, setDetailSuccess] = useState("");
+
+  // ==========================================
+  // FETCH COLLABORATIONS
+  // ==========================================
+
+  const loadCollaborations = useCallback(async () => {
+    const { data, error: fetchError } = await supabase
+      .from("collaborations")
+      .select(
+        `
+        *,
+        collaboration_deliverables (
+          id,
+          is_completed
+        )
+      `,
+      )
+      .order("sort_order", { ascending: false });
+
+    if (fetchError) throw fetchError;
+
+    return data || [];
+  }, []);
+
+  const fetchCollaborations = useCallback(async () => {
+    setRefreshing(true);
+    setError("");
+
+    try {
+      const data = await loadCollaborations();
+      setCollaborations(data);
+    } catch (err) {
+      console.error("Error fetching collaborations:", err);
+      setError(err.message || "Failed to load collaborations.");
+    } finally {
+      setRefreshing(false);
+    }
+  }, [loadCollaborations]);
+
+  // Initial loading
+  useEffect(() => {
+    let isActive = true;
+
+    const initializeCollaborations = async () => {
+      try {
+        const data = await loadCollaborations();
+
+        if (isActive) {
+          setCollaborations(data);
+        }
+      } catch (err) {
+        console.error("Error fetching collaborations:", err);
+
+        if (isActive) {
+          setError(err.message || "Failed to load collaborations.");
+        }
+      } finally {
+        if (isActive) {
+          setLoading(false);
+        }
+      }
+    };
+
+    initializeCollaborations();
+
+    return () => {
+      isActive = false;
+    };
+  }, [loadCollaborations]);
+
+  // ==========================================
+  // MODAL BODY SCROLL LOCK
+  // ==========================================
+
+  useEffect(() => {
+    const hasModal = showAddModal || showDetailModal;
+
+    document.body.classList.toggle("collaboration-modal-open", hasModal);
+
+    return () => {
+      document.body.classList.remove("collaboration-modal-open");
+    };
+  }, [showAddModal, showDetailModal]);
+
+  // ==========================================
+  // FILTER COLLABORATIONS
+  // ==========================================
+
+  const filteredCollaborations = useMemo(() => {
+    return collaborations.filter((item) => {
+      const keyword = search.trim().toLowerCase();
+
+      const matchesSearch =
+        !keyword || item.product_name?.toLowerCase().includes(keyword);
+
+      const matchesType =
+        typeFilter === "all" || item.collaboration_type === typeFilter;
+
+      const matchesStatus =
+        statusFilter === "all" || item.status === statusFilter;
+
+      return matchesSearch && matchesType && matchesStatus;
+    });
+  }, [collaborations, search, typeFilter, statusFilter]);
+
+  // ==========================================
+  // SORT COLLABORATIONS
+  // ==========================================
+
+  const sortedCollaborations = useMemo(() => {
+    const items = [...filteredCollaborations];
+
+    const getSortOrder = (item) => Number(item.sort_order) || 0;
+
+    const getCreatedAt = (item) => new Date(item.created_at || 0).getTime();
+
+    items.sort((a, b) => {
+      switch (sortBy) {
+        case "oldest":
+          return (
+            getSortOrder(a) - getSortOrder(b) ||
+            getCreatedAt(a) - getCreatedAt(b)
+          );
+
+        case "name_asc":
+          return (a.product_name || "").localeCompare(
+            b.product_name || "",
+            "id",
+            { sensitivity: "base" },
+          );
+
+        case "name_desc":
+          return (b.product_name || "").localeCompare(
+            a.product_name || "",
+            "id",
+            { sensitivity: "base" },
+          );
+
+        case "deadline_asc":
+          if (!a.deadline && !b.deadline) return 0;
+          if (!a.deadline) return 1;
+          if (!b.deadline) return -1;
+          return new Date(a.deadline) - new Date(b.deadline);
+
+        case "deadline_desc":
+          if (!a.deadline && !b.deadline) return 0;
+          if (!a.deadline) return 1;
+          if (!b.deadline) return -1;
+          return new Date(b.deadline) - new Date(a.deadline);
+
+        case "progress_asc":
+          return getProgress(a).percentage - getProgress(b).percentage;
+
+        case "progress_desc":
+          return getProgress(b).percentage - getProgress(a).percentage;
+
+        case "newest":
+        default:
+          return (
+            getSortOrder(b) - getSortOrder(a) ||
+            getCreatedAt(b) - getCreatedAt(a)
+          );
+      }
+    });
+
+    return items;
+  }, [filteredCollaborations, sortBy]);
+
+  // ==========================================
+  // DASHBOARD STATISTICS
+  // ==========================================
+
+  const stats = useMemo(() => {
+    const total = collaborations.length;
+
+    const completed = collaborations.filter(
+      (item) => item.status === "completed",
+    ).length;
+
+    const inProgress = collaborations.filter(
+      (item) => item.status === "in_progress",
+    ).length;
+
+    const notStarted = collaborations.filter(
+      (item) => item.status === "not_started",
+    ).length;
+
+    const totalVideos = collaborations.reduce(
+      (sum, item) => sum + (Number(item.sow_count) || 0),
+      0,
+    );
+
+    const completedVideos = collaborations.reduce((sum, item) => {
+      const progress = getProgress(item);
+      return sum + progress.completed;
+    }, 0);
+
+    return {
+      total,
+      completed,
+      inProgress,
+      notStarted,
+      totalVideos,
+      completedVideos,
+    };
+  }, [collaborations]);
+
+  // ==========================================
+  // FORM HANDLERS
+  // ==========================================
+
+  const updateForm = (key, value) => {
+    setForm((prev) => ({
+      ...prev,
+      [key]: value,
+    }));
+  };
+
+  const openAddModal = () => {
+    setForm(EMPTY_FORM);
+    setFormError("");
+    setShowAddModal(true);
+  };
+
+  const closeAddModal = () => {
+    if (saving) return;
+
+    setShowAddModal(false);
+    setFormError("");
+  };
+
+  // ==========================================
+  // CREATE COLLABORATION
+  // ==========================================
+
+  const handleCreateCollaboration = async (event) => {
+    event.preventDefault();
+
+    if (!form.product_name.trim()) {
+      setFormError("Product name is required.");
+      return;
+    }
+
+    const sowCount = Number(form.sow_count);
+
+    if (!Number.isInteger(sowCount) || sowCount < 1 || sowCount > 100) {
+      setFormError("SOW must be between 1 and 100 videos.");
+      return;
+    }
+
+    setSaving(true);
+    setFormError("");
+
+    try {
+      const {
+        data: { user },
+        error: userError,
+      } = await supabase.auth.getUser();
+
+      if (userError) throw userError;
+      if (!user) throw new Error("Please sign in again.");
+
+      // Assign the next sort order to the new collaboration.
+      const nextSortOrder =
+        Math.max(
+          0,
+          ...collaborations.map((item) => Number(item.sort_order) || 0),
+        ) + 1;
+
+      const { data: collaboration, error: insertError } = await supabase
+        .from("collaborations")
+        .insert({
+          user_id: user.id,
+          product_name: form.product_name.trim(),
+          collaboration_type: form.collaboration_type,
+          sow_count: sowCount,
+          deadline: form.deadline || null,
+          notes: form.notes.trim() || null,
+          status: "not_started",
+          sort_order: nextSortOrder,
+        })
+        .select()
+        .single();
+
+      if (insertError) throw insertError;
+
+      const videoRows = Array.from({ length: sowCount }, (_, index) => ({
+        collaboration_id: collaboration.id,
+        video_number: index + 1,
+        is_completed: false,
+      }));
+
+      const { error: deliverableError } = await supabase
+        .from("collaboration_deliverables")
+        .insert(videoRows);
+
+      if (deliverableError) {
+        await supabase
+          .from("collaborations")
+          .delete()
+          .eq("id", collaboration.id);
+
+        throw deliverableError;
+      }
+
+      setShowAddModal(false);
+      setForm(EMPTY_FORM);
+
+      await fetchCollaborations();
+    } catch (err) {
+      console.error("Error creating collaboration:", err);
+      setFormError(err.message || "Failed to create collaboration.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // ==========================================
+  // OPEN COLLABORATION DETAIL
+  // ==========================================
+
+  const openDetailModal = async (collaboration) => {
+    setSelectedCollaboration(collaboration);
+    setShowDetailModal(true);
+    setDetailLoading(true);
+    setDetailError("");
+    setDetailSuccess("");
+
+    try {
+      const { data, error: fetchError } = await supabase
+        .from("collaboration_deliverables")
+        .select("*")
+        .eq("collaboration_id", collaboration.id)
+        .order("video_number", { ascending: true });
+
+      if (fetchError) throw fetchError;
+
+      setDeliverables(data || []);
+    } catch (err) {
+      console.error("Error fetching deliverables:", err);
+      setDetailError(err.message || "Failed to load video checklist.");
+    } finally {
+      setDetailLoading(false);
+    }
+  };
+
+  const closeDetailModal = () => {
+    if (detailSaving) return;
+
+    setShowDetailModal(false);
+    setSelectedCollaboration(null);
+    setDeliverables([]);
+    setDetailError("");
+    setDetailSuccess("");
+  };
+
+  // ==========================================
+  // UPDATE DELIVERABLE
+  // ==========================================
+
+  const updateDeliverable = (id, key, value) => {
+    setDeliverables((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, [key]: value } : item)),
+    );
+  };
+
+  // ==========================================
+  // SAVE COLLABORATION DETAIL
+  // ==========================================
+
+  const handleSaveDetail = async (event) => {
+    event.preventDefault();
+
+    if (!selectedCollaboration) return;
+
+    setDetailSaving(true);
+    setDetailError("");
+    setDetailSuccess("");
+
+    try {
+      const { error: parentError } = await supabase
+        .from("collaborations")
+        .update({
+          product_name: selectedCollaboration.product_name.trim(),
+          collaboration_type: selectedCollaboration.collaboration_type,
+          deadline: selectedCollaboration.deadline || null,
+          notes: selectedCollaboration.notes?.trim() || null,
+        })
+        .eq("id", selectedCollaboration.id);
+
+      if (parentError) throw parentError;
+
+      for (const item of deliverables) {
+        const { error: deliverableError } = await supabase
+          .from("collaboration_deliverables")
+          .update({
+            is_completed: item.is_completed,
+            deadline: item.deadline || null,
+            post_url: item.post_url?.trim() || null,
+            notes: item.notes?.trim() || null,
+            title: item.title?.trim() || null,
+          })
+          .eq("id", item.id);
+
+        if (deliverableError) throw deliverableError;
+      }
+
+      setDetailSuccess("Collaboration updated successfully.");
+
+      await fetchCollaborations();
+    } catch (err) {
+      console.error("Error updating collaboration:", err);
+      setDetailError(err.message || "Failed to update collaboration.");
+    } finally {
+      setDetailSaving(false);
+    }
+  };
+
+  // ==========================================
+  // DELETE COLLABORATION
+  // ==========================================
+
+  const handleDeleteCollaboration = async () => {
+    if (!selectedCollaboration) return;
+
+    const confirmed = window.confirm(
+      `Delete "${selectedCollaboration.product_name}"? This will also delete its video checklist.`,
+    );
+
+    if (!confirmed) return;
+
+    setDetailSaving(true);
+    setDetailError("");
+
+    try {
+      const { error: deleteError } = await supabase
+        .from("collaborations")
+        .delete()
+        .eq("id", selectedCollaboration.id);
+
+      if (deleteError) throw deleteError;
+
+      setShowDetailModal(false);
+      setSelectedCollaboration(null);
+      setDeliverables([]);
+
+      await fetchCollaborations();
+    } catch (err) {
+      console.error("Error deleting collaboration:", err);
+      setDetailError(err.message || "Failed to delete collaboration.");
+    } finally {
+      setDetailSaving(false);
+    }
+  };
+
+  // ==========================================
+  // DETAIL PROGRESS
+  // ==========================================
+
+  const detailProgress = useMemo(() => {
+    const completed = deliverables.filter((item) => item.is_completed).length;
+
+    const total = selectedCollaboration?.sow_count || 0;
+
+    return {
+      completed,
+      total,
+      percentage: total ? Math.min((completed / total) * 100, 100) : 0,
+    };
+  }, [deliverables, selectedCollaboration]);
+
+  // ==========================================
+  // INITIAL LOADING
+  // ==========================================
+
+  if (loading) {
+    return (
+      <main className="collaboration-loading">
+        <span className="collaboration-spinner" />
+        <span>LOADING COLLABORATIONS</span>
+      </main>
+    );
+  }
+
+  // ==========================================
+  // MAIN PAGE
+  // ==========================================
+
+  return (
+    <main className="brand-collaboration">
+      <div className="collaboration-header collaboration-animate collaboration-animate--1">
+        <div>
+          <span className="collaboration-eyebrow">
+            PERSONAL WORKSPACE / PARTNERSHIPS
+          </span>
+
+          <h1>
+            Brand Collaboration<span>.</span>
+          </h1>
+
+          <p>Manage your brand partnerships and content deliverables.</p>
+        </div>
+
+        <button
+          type="button"
+          className="collaboration-add-button"
+          onClick={openAddModal}
+        >
+          <FiPlus />
+          <span>Add Collaboration</span>
+        </button>
+      </div>
+
+      {error && (
+        <div className="collaboration-alert collaboration-alert--error">
+          {error}
+
+          <button type="button" onClick={() => fetchCollaborations()}>
+            Try again
+          </button>
+        </div>
+      )}
+
+      {/* STATISTICS */}
+
+      <section className="collaboration-stats collaboration-animate collaboration-animate--2">
+        <article className="collaboration-stat-card">
+          <div className="collaboration-stat-top">
+            <span>Total Collaboration</span>
+            <FiPackage />
+          </div>
+
+          <strong>{stats.total}</strong>
+          <small>All partnerships</small>
+        </article>
+
+        <article className="collaboration-stat-card">
+          <div className="collaboration-stat-top">
+            <span>Completed</span>
+            <FiCheck />
+          </div>
+
+          <strong>{stats.completed}</strong>
+          <small>Finished collaborations</small>
+        </article>
+
+        <article className="collaboration-stat-card">
+          <div className="collaboration-stat-top">
+            <span>In Progress</span>
+            <FiClock />
+          </div>
+
+          <strong>{stats.inProgress}</strong>
+          <small>Currently working on</small>
+        </article>
+
+        <article className="collaboration-stat-card">
+          <div className="collaboration-stat-top">
+            <span>Total Deliverables</span>
+            <FiVideo />
+          </div>
+
+          <strong>{stats.totalVideos}</strong>
+          <small>{stats.completedVideos} videos completed</small>
+        </article>
+      </section>
+
+      {/* COLLABORATION LIST */}
+
+      <section className="collaboration-list-section collaboration-animate collaboration-animate--3">
+        <div className="collaboration-list-heading">
+          <div>
+            <span className="collaboration-eyebrow">WORKSPACE</span>
+            <h2>All Collaborations</h2>
+            <p>Track and manage every brand partnership.</p>
+          </div>
+
+          <button
+            type="button"
+            className="collaboration-refresh-button"
+            onClick={() => fetchCollaborations()}
+            disabled={refreshing}
+            aria-label="Refresh collaborations"
+          >
+            <FiRefreshCw className={refreshing ? "is-spinning" : ""} />
+          </button>
+        </div>
+
+        {/* TOOLBAR */}
+
+        <div className="collaboration-toolbar">
+          <div className="collaboration-search">
+            <FiSearch />
+
+            <input
+              type="search"
+              placeholder="Search product..."
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch("")}
+                aria-label="Clear search"
+              >
+                <FiX />
+              </button>
+            )}
+          </div>
+
+          <div className="collaboration-toolbar-controls">
+            <label className="collaboration-filter collaboration-sort">
+              <span>Sort:</span>
+
+              <select
+                value={sortBy}
+                onChange={(event) => setSortBy(event.target.value)}
+                aria-label="Sort collaborations"
+              >
+                {SORT_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <div className="collaboration-filters">
+              <label className="collaboration-filter">
+                <FiFilter />
+
+                <select
+                  value={typeFilter}
+                  onChange={(event) => setTypeFilter(event.target.value)}
+                  aria-label="Filter by type"
+                >
+                  <option value="all">All Types</option>
+
+                  {TYPE_OPTIONS.map((type) => (
+                    <option key={type.value} value={type.value}>
+                      {type.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="collaboration-filter">
+                <select
+                  value={statusFilter}
+                  onChange={(event) => setStatusFilter(event.target.value)}
+                  aria-label="Filter by status"
+                >
+                  {STATUS_OPTIONS.map((status) => (
+                    <option key={status.value} value={status.value}>
+                      {status.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        {/* TABLE */}
+
+        <div className="collaboration-table-wrap">
+          <table className="collaboration-table">
+            <thead>
+              <tr>
+                <th>PRODUCT</th>
+                <th>STATUS</th>
+                <th>SOW</th>
+                <th>TYPE</th>
+                <th>PROGRESS</th>
+                <th>DEADLINE</th>
+                <th />
+              </tr>
+            </thead>
+
+            <tbody>
+              {sortedCollaborations.map((item) => {
+                const progress = getProgress(item);
+
+                return (
+                  <tr
+                    key={item.id}
+                    onClick={() => openDetailModal(item)}
+                    className="collaboration-table-row"
+                  >
+                    <td>
+                      <div className="collaboration-product-cell">
+                        <strong>{item.product_name}</strong>
+                      </div>
+                    </td>
+
+                    <td>
+                      <span
+                        className={`collaboration-status collaboration-status--${item.status}`}
+                      >
+                        <i />
+                        {getStatusLabel(item.status)}
+                      </span>
+                    </td>
+
+                    <td>
+                      <span className="collaboration-sow">
+                        {item.sow_count} VT
+                      </span>
+                    </td>
+
+                    <td>
+                      <span className="collaboration-type-label">
+                        {getTypeLabel(item.collaboration_type)}
+                      </span>
+                    </td>
+
+                    <td>
+                      <div className="collaboration-progress-cell">
+                        <div className="collaboration-progress-track">
+                          <span
+                            style={{
+                              width: `${progress.percentage}%`,
+                            }}
+                          />
+                        </div>
+
+                        <small>
+                          {progress.completed}/{progress.total}
+                        </small>
+                      </div>
+                    </td>
+
+                    <td>
+                      <span className="collaboration-deadline">
+                        {item.deadline ? (
+                          <>
+                            <FiCalendar />
+                            {formatDate(item.deadline)}
+                          </>
+                        ) : (
+                          "—"
+                        )}
+                      </span>
+                    </td>
+
+                    <td>
+                      <button
+                        type="button"
+                        className="collaboration-row-action"
+                        aria-label={`View ${item.product_name}`}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          openDetailModal(item);
+                        }}
+                      >
+                        <FiArrowUpRight />
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+
+          {sortedCollaborations.length === 0 && (
+            <div className="collaboration-empty">
+              <div className="collaboration-empty-icon">
+                <FiPackage />
+              </div>
+
+              <strong>No collaborations found</strong>
+
+              <p>
+                {collaborations.length === 0
+                  ? "Start by adding your first brand collaboration."
+                  : "Try changing your search or filters."}
+              </p>
+
+              {collaborations.length === 0 && (
+                <button type="button" onClick={openAddModal}>
+                  <FiPlus />
+                  Add Collaboration
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* LIST FOOTER */}
+
+        <div className="collaboration-list-footer">
+          <span>
+            Showing {sortedCollaborations.length} of {collaborations.length}{" "}
+            collaborations
+          </span>
+
+          <span>
+            Sorted by{" "}
+            {SORT_OPTIONS.find((option) => option.value === sortBy)?.label}
+          </span>
+        </div>
+      </section>
+
+      {/* ========================================
+          ADD COLLABORATION MODAL
+      ======================================== */}
+
+      {showAddModal && (
+        <div
+          className="collaboration-modal-backdrop"
+          onMouseDown={closeAddModal}
+        >
+          <section
+            className="collaboration-modal collaboration-modal--add"
+            onMouseDown={(event) => event.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="add-collaboration-title"
+          >
+            <div className="collaboration-modal-header">
+              <div>
+                <span className="collaboration-eyebrow">NEW PARTNERSHIP</span>
+
+                <h2 id="add-collaboration-title">Add Collaboration</h2>
+
+                <p>Create a new brand collaboration record.</p>
+              </div>
+
+              <button
+                type="button"
+                className="collaboration-modal-close"
+                onClick={closeAddModal}
+                disabled={saving}
+                aria-label="Close"
+              >
+                <FiX />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateCollaboration}>
+              <div className="collaboration-form-grid">
+                <label className="collaboration-form-field collaboration-form-field--full">
+                  <span>Product Name *</span>
+
+                  <input
+                    type="text"
+                    value={form.product_name}
+                    onChange={(event) =>
+                      updateForm("product_name", event.target.value)
+                    }
+                    placeholder="e.g. Product XYZ"
+                    required
+                  />
+                </label>
+
+                <label className="collaboration-form-field">
+                  <span>Collaboration Type *</span>
+
+                  <select
+                    value={form.collaboration_type}
+                    onChange={(event) =>
+                      updateForm("collaboration_type", event.target.value)
+                    }
+                  >
+                    {TYPE_OPTIONS.map((type) => (
+                      <option key={type.value} value={type.value}>
+                        {type.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="collaboration-form-field">
+                  <span>SOW / Total Videos *</span>
+
+                  <input
+                    type="number"
+                    min="1"
+                    max="100"
+                    value={form.sow_count}
+                    onChange={(event) =>
+                      updateForm("sow_count", event.target.value)
+                    }
+                    required
+                  />
+                </label>
+
+                <label className="collaboration-form-field">
+                  <span>Overall Deadline</span>
+
+                  <input
+                    type="date"
+                    value={form.deadline}
+                    onChange={(event) =>
+                      updateForm("deadline", event.target.value)
+                    }
+                  />
+                </label>
+
+                <label className="collaboration-form-field collaboration-form-field--full">
+                  <span>Notes</span>
+
+                  <textarea
+                    rows="3"
+                    value={form.notes}
+                    onChange={(event) =>
+                      updateForm("notes", event.target.value)
+                    }
+                    placeholder="Brief, requirements, or additional notes..."
+                  />
+                </label>
+              </div>
+
+              {formError && (
+                <p className="collaboration-form-error">{formError}</p>
+              )}
+
+              <div className="collaboration-modal-actions">
+                <button
+                  type="button"
+                  className="collaboration-button collaboration-button--secondary"
+                  onClick={closeAddModal}
+                  disabled={saving}
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  className="collaboration-button collaboration-button--primary"
+                  disabled={saving}
+                >
+                  {saving ? (
+                    "Creating..."
+                  ) : (
+                    <>
+                      <FiPlus />
+                      Create Collaboration
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
+
+      {/* ========================================
+          COLLABORATION DETAIL MODAL
+      ======================================== */}
+
+      {showDetailModal && selectedCollaboration && (
+        <div
+          className="collaboration-modal-backdrop"
+          onMouseDown={closeDetailModal}
+        >
+          <section
+            className="collaboration-modal collaboration-modal--detail"
+            onMouseDown={(event) => event.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="collaboration-detail-title"
+          >
+            <div className="collaboration-modal-header">
+              <div>
+                <span className="collaboration-eyebrow">
+                  COLLABORATION DETAILS
+                </span>
+
+                <h2 id="collaboration-detail-title">
+                  {selectedCollaboration.product_name}
+                </h2>
+
+                <p>{getTypeLabel(selectedCollaboration.collaboration_type)}</p>
+              </div>
+
+              <button
+                type="button"
+                className="collaboration-modal-close"
+                onClick={closeDetailModal}
+                disabled={detailSaving}
+                aria-label="Close"
+              >
+                <FiX />
+              </button>
+            </div>
+
+            {detailLoading ? (
+              <div className="collaboration-detail-loading">
+                <span className="collaboration-spinner" />
+                <span>LOADING DETAILS</span>
+              </div>
+            ) : (
+              <form onSubmit={handleSaveDetail}>
+                {/* DETAIL PROGRESS */}
+
+                <div className="collaboration-detail-progress">
+                  <div className="collaboration-detail-progress-heading">
+                    <div>
+                      <span>CONTENT PROGRESS</span>
+
+                      <strong>
+                        {detailProgress.completed}/{detailProgress.total} Videos
+                      </strong>
+                    </div>
+
+                    <strong>{Math.round(detailProgress.percentage)}%</strong>
+                  </div>
+
+                  <div className="collaboration-progress-track collaboration-progress-track--large">
+                    <span
+                      style={{
+                        width: `${detailProgress.percentage}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+
+                {/* COLLABORATION INFORMATION */}
+
+                <div className="collaboration-detail-section">
+                  <div className="collaboration-detail-section-heading">
+                    <h3>Collaboration Information</h3>
+                  </div>
+
+                  <div className="collaboration-form-grid">
+                    <label className="collaboration-form-field collaboration-form-field--full">
+                      <span>Product Name</span>
+
+                      <input
+                        type="text"
+                        value={selectedCollaboration.product_name}
+                        onChange={(event) =>
+                          setSelectedCollaboration((prev) => ({
+                            ...prev,
+                            product_name: event.target.value,
+                          }))
+                        }
+                        required
+                      />
+                    </label>
+
+                    <label className="collaboration-form-field">
+                      <span>Collaboration Type</span>
+
+                      <select
+                        value={selectedCollaboration.collaboration_type}
+                        onChange={(event) =>
+                          setSelectedCollaboration((prev) => ({
+                            ...prev,
+                            collaboration_type: event.target.value,
+                          }))
+                        }
+                      >
+                        {TYPE_OPTIONS.map((type) => (
+                          <option key={type.value} value={type.value}>
+                            {type.label}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label className="collaboration-form-field">
+                      <span>Overall Deadline</span>
+
+                      <input
+                        type="date"
+                        value={selectedCollaboration.deadline || ""}
+                        onChange={(event) =>
+                          setSelectedCollaboration((prev) => ({
+                            ...prev,
+                            deadline: event.target.value,
+                          }))
+                        }
+                      />
+                    </label>
+
+                    <label className="collaboration-form-field collaboration-form-field--full">
+                      <span>General Notes</span>
+
+                      <textarea
+                        rows="3"
+                        value={selectedCollaboration.notes || ""}
+                        onChange={(event) =>
+                          setSelectedCollaboration((prev) => ({
+                            ...prev,
+                            notes: event.target.value,
+                          }))
+                        }
+                        placeholder="Brief and additional requirements..."
+                      />
+                    </label>
+                  </div>
+                </div>
+
+                {/* CONTENT CHECKLIST */}
+
+                <div className="collaboration-detail-section">
+                  <div className="collaboration-detail-section-heading">
+                    <div>
+                      <h3>Content Checklist</h3>
+                      <p>Track your video deliverables.</p>
+                    </div>
+
+                    <span className="collaboration-video-count">
+                      {deliverables.length} VIDEOS
+                    </span>
+                  </div>
+
+                  {(() => {
+                    const completedCount = deliverables.filter(
+                      (item) => item.is_completed,
+                    ).length;
+
+                    const progress = deliverables.length
+                      ? Math.round((completedCount / deliverables.length) * 100)
+                      : 0;
+
+                    return (
+                      <>
+                        <div className="collaboration-checklist-progress">
+                          <div className="collaboration-checklist-progress-info">
+                            <span>
+                              {completedCount} of {deliverables.length}{" "}
+                              completed
+                            </span>
+                            <strong>{progress}%</strong>
+                          </div>
+
+                          <div className="collaboration-checklist-progress-track">
+                            <div
+                              className="collaboration-checklist-progress-fill"
+                              style={{ width: `${progress}%` }}
+                            />
+                          </div>
+                        </div>
+
+                        <div className="collaboration-compact-list">
+                          {deliverables.map((item) => (
+                            <article
+                              className={`collaboration-compact-item ${
+                                item.is_completed ? "is-completed" : ""
+                              }`}
+                              key={item.id}
+                            >
+                              <div className="collaboration-compact-row">
+                                <label className="collaboration-video-checkbox">
+                                  <input
+                                    type="checkbox"
+                                    checked={item.is_completed}
+                                    onChange={(event) =>
+                                      updateDeliverable(
+                                        item.id,
+                                        "is_completed",
+                                        event.target.checked,
+                                      )
+                                    }
+                                  />
+
+                                  <span className="collaboration-custom-checkbox">
+                                    <FiCheck />
+                                  </span>
+                                </label>
+
+                                <div className="collaboration-compact-title">
+                                  <strong>Video {item.video_number}</strong>
+                                  <small>
+                                    {item.is_completed
+                                      ? "Completed"
+                                      : "Pending"}
+                                  </small>
+                                </div>
+                              </div>
+                            </article>
+                          ))}
+                        </div>
+                      </>
+                    );
+                  })()}
+                </div>
+
+                {/* DETAIL FEEDBACK */}
+
+                {detailError && (
+                  <p className="collaboration-form-error">{detailError}</p>
+                )}
+
+                {detailSuccess && (
+                  <p className="collaboration-form-success">{detailSuccess}</p>
+                )}
+
+                {/* DETAIL ACTIONS */}
+
+                <div className="collaboration-modal-actions collaboration-modal-actions--detail">
+                  <button
+                    type="button"
+                    className="collaboration-delete-button"
+                    onClick={handleDeleteCollaboration}
+                    disabled={detailSaving}
+                  >
+                    <FiTrash2 />
+                    Delete
+                  </button>
+
+                  <div>
+                    <button
+                      type="button"
+                      className="collaboration-button collaboration-button--secondary"
+                      onClick={closeDetailModal}
+                      disabled={detailSaving}
+                    >
+                      Close
+                    </button>
+
+                    <button
+                      type="submit"
+                      className="collaboration-button collaboration-button--primary"
+                      disabled={detailSaving}
+                    >
+                      <FiSave />
+                      {detailSaving ? "Saving..." : "Save Changes"}
+                    </button>
+                  </div>
+                </div>
+              </form>
+            )}
+          </section>
+        </div>
+      )}
+    </main>
+  );
+}
+
+export default BrandCollaboration;

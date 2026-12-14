@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
+
 import {
   FiChevronLeft,
   FiChevronRight,
@@ -26,7 +28,10 @@ const PLATFORMS = [
   "LinkedIn",
 ];
 
-// Mengambil jam lokal dari device (format HH:mm)
+// =========================================
+// DATE & TIME HELPERS
+// =========================================
+
 const getLocalTime = () => {
   const now = new Date();
   const hours = String(now.getHours()).padStart(2, "0");
@@ -35,7 +40,6 @@ const getLocalTime = () => {
   return `${hours}:${minutes}`;
 };
 
-// Mengubah tanggal menjadi YYYY-MM-DD berdasarkan waktu lokal
 const getDateKey = (date) => {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -43,6 +47,10 @@ const getDateKey = (date) => {
 
   return `${year}-${month}-${day}`;
 };
+
+// =========================================
+// MAIN COMPONENT
+// =========================================
 
 const ContentSchedule = ({ theme }) => {
   const today = new Date();
@@ -63,6 +71,20 @@ const ContentSchedule = ({ theme }) => {
   const [contentTitle, setContentTitle] = useState("");
   const [platform, setPlatform] = useState("TikTok");
   const [uploadTime, setUploadTime] = useState(getLocalTime());
+
+  // =========================================
+  // MODAL BODY SCROLL LOCK
+  // =========================================
+
+  useEffect(() => {
+    if (!showForm) return;
+
+    document.body.classList.add("cs-modal-open");
+
+    return () => {
+      document.body.classList.remove("cs-modal-open");
+    };
+  }, [showForm]);
 
   // =========================================
   // FETCH SCHEDULE FROM SUPABASE
@@ -207,6 +229,20 @@ const ContentSchedule = ({ theme }) => {
   };
 
   // =========================================
+  // OPEN ADD CONTENT MODAL
+  // =========================================
+
+  const openAddModal = () => {
+    if (selectedItems.length >= 3) return;
+
+    setPlatform("TikTok");
+    setUploadTime(getLocalTime());
+    setContentTitle("");
+    setDbError("");
+    setShowForm(true);
+  };
+
+  // =========================================
   // ADD CONTENT TO SUPABASE
   // =========================================
 
@@ -219,7 +255,12 @@ const ContentSchedule = ({ theme }) => {
 
     const currentItems = schedule[selectedDate] || [];
 
-    if (currentItems.length >= 3) return;
+    if (currentItems.length >= 3) {
+      setDbError(
+        "Daily limit reached. You can only schedule 3 contents per day.",
+      );
+      return;
+    }
 
     setIsSaving(true);
     setDbError("");
@@ -265,6 +306,13 @@ const ContentSchedule = ({ theme }) => {
           (a, b) => a.time.localeCompare(b.time),
         ),
       }));
+
+      // Move calendar to the scheduled month
+      const scheduledDate = new Date(`${selectedDate}T00:00:00`);
+
+      setCurrentMonth(
+        new Date(scheduledDate.getFullYear(), scheduledDate.getMonth(), 1),
+      );
 
       setContentTitle("");
       setPlatform("TikTok");
@@ -381,6 +429,129 @@ const ContentSchedule = ({ theme }) => {
   };
 
   // =========================================
+  // MODAL PORTAL
+  // =========================================
+
+  const modal = showForm
+    ? createPortal(
+        <div
+          className="cs-modal-overlay"
+          onClick={(event) => {
+            if (event.target === event.currentTarget && !isSaving) {
+              setShowForm(false);
+            }
+          }}
+        >
+          <div
+            className="cs-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="cs-modal-title"
+          >
+            <div className="cs-modal__header">
+              <div>
+                <span className="cs-eyebrow">CONTENT PLANNER</span>
+
+                <h2 id="cs-modal-title">
+                  Add New Content<span>.</span>
+                </h2>
+
+                <p>Schedule your next upload.</p>
+              </div>
+
+              <button
+                type="button"
+                className="cs-modal__close"
+                onClick={() => setShowForm(false)}
+                disabled={isSaving}
+                aria-label="Close modal"
+              >
+                <FiX />
+              </button>
+            </div>
+
+            <form className="cs-modal__form" onSubmit={addContent}>
+              <label htmlFor="cs-title">CONTENT TITLE</label>
+
+              <input
+                id="cs-title"
+                type="text"
+                placeholder="e.g. Mouse review - VXE"
+                value={contentTitle}
+                onChange={(event) => setContentTitle(event.target.value)}
+                maxLength={100}
+                required
+                autoFocus
+                disabled={isSaving}
+              />
+
+              <label>PLATFORM</label>
+
+              <div className="cs-platform-options">
+                {PLATFORMS.map((item) => (
+                  <button
+                    key={item}
+                    type="button"
+                    className={`cs-platform-option ${
+                      platform === item ? "is-active" : ""
+                    }`}
+                    onClick={() => setPlatform(item)}
+                    disabled={isSaving}
+                    aria-pressed={platform === item}
+                  >
+                    <span className="cs-platform-option__indicator" />
+                    {item}
+                  </button>
+                ))}
+              </div>
+
+              <label htmlFor="cs-date">SCHEDULE DATE</label>
+
+              <div className="cs-modal__field">
+                <FiCalendar />
+
+                <input
+                  id="cs-date"
+                  type="date"
+                  value={selectedDate}
+                  onChange={(event) => setSelectedDate(event.target.value)}
+                  required
+                  disabled={isSaving}
+                />
+              </div>
+
+              <label htmlFor="cs-time">UPLOAD TIME</label>
+
+              <div className="cs-modal__field" onClick={openTimePicker}>
+                <FiClock />
+
+                <input
+                  id="cs-time"
+                  type="time"
+                  value={uploadTime}
+                  onChange={(event) => setUploadTime(event.target.value)}
+                  required
+                  disabled={isSaving}
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="cs-modal__submit"
+                disabled={isSaving}
+              >
+                {isSaving ? "SAVING..." : "SAVE SCHEDULE"}
+
+                {!isSaving && <FiCheck />}
+              </button>
+            </form>
+          </div>
+        </div>,
+        document.body,
+      )
+    : null;
+
+  // =========================================
   // RENDER
   // =========================================
 
@@ -414,18 +585,15 @@ const ContentSchedule = ({ theme }) => {
               <p>Plan your uploads. Stay consistent.</p>
             </div>
 
-            <div className="cs-header__date">
-              <FiCalendar />
-
-              <span>
-                {today.toLocaleDateString("en-US", {
-                  weekday: "long",
-                  day: "2-digit",
-                  month: "short",
-                  year: "numeric",
-                })}
-              </span>
-            </div>
+            <button
+              type="button"
+              className="cs-header__add-button"
+              onClick={openAddModal}
+              disabled={selectedItems.length >= 3}
+            >
+              <FiPlus />
+              <span>ADD CONTENT</span>
+            </button>
           </header>
 
           {/* SUMMARY */}
@@ -626,117 +794,17 @@ const ContentSchedule = ({ theme }) => {
                 )}
               </div>
 
-              {selectedItems.length < 3 && !showForm && (
-                <button
-                  type="button"
-                  className="cs-add-button"
-                  onClick={() => {
-                    setPlatform("TikTok");
-                    setUploadTime(getLocalTime());
-                    setContentTitle("");
-                    setShowForm(true);
-                  }}
-                >
-                  <FiPlus />
-                  ADD CONTENT
-                </button>
-              )}
-
               {selectedItems.length >= 3 && (
                 <div className="cs-limit">DAILY LIMIT REACHED — 3 CONTENTS</div>
               )}
-
-              {/* ADD CONTENT FORM */}
-
-              {showForm && (
-                <form className="cs-form" onSubmit={addContent}>
-                  <div className="cs-form__header">
-                    <span>NEW CONTENT</span>
-
-                    <button
-                      type="button"
-                      onClick={() => setShowForm(false)}
-                      aria-label="Close form"
-                      disabled={isSaving}
-                    >
-                      <FiX />
-                    </button>
-                  </div>
-
-                  <label htmlFor="cs-title">CONTENT TITLE</label>
-
-                  <input
-                    id="cs-title"
-                    type="text"
-                    placeholder="e.g. Mouse review - VXE"
-                    value={contentTitle}
-                    onChange={(event) => setContentTitle(event.target.value)}
-                    maxLength={100}
-                    required
-                    autoFocus
-                    disabled={isSaving}
-                  />
-
-                  {/* PLATFORM SELECTOR */}
-
-                  <label>PLATFORM</label>
-
-                  <div className="cs-platform-options">
-                    {PLATFORMS.map((item) => (
-                      <button
-                        key={item}
-                        type="button"
-                        className={`cs-platform-option ${
-                          platform === item ? "is-active" : ""
-                        }`}
-                        onClick={() => setPlatform(item)}
-                        disabled={isSaving}
-                        aria-pressed={platform === item}
-                      >
-                        <span className="cs-platform-option__indicator" />
-                        {item}
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* UPLOAD TIME */}
-
-                  <label htmlFor="cs-time">UPLOAD TIME</label>
-
-                  <div className="cs-time-field" onClick={openTimePicker}>
-                    <FiClock />
-
-                    <input
-                      id="cs-time"
-                      type="time"
-                      value={uploadTime}
-                      onChange={(event) => setUploadTime(event.target.value)}
-                      required
-                      disabled={isSaving}
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    className="cs-form__submit"
-                    disabled={isSaving}
-                  >
-                    {isSaving ? "SAVING..." : "SAVE SCHEDULE"}
-
-                    {!isSaving && <FiCheck />}
-                  </button>
-                </form>
-              )}
             </aside>
           </section>
-
-          {/* FOOTER */}
-
-          <footer className="cs-footer">
-            <span>FESS / CONTENT MANAGEMENT</span>
-          </footer>
         </div>
       )}
+
+      {/* ADD CONTENT MODAL - RENDERED OUTSIDE PAGE CONTAINER */}
+
+      {modal}
     </main>
   );
 };

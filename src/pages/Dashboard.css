@@ -1,4 +1,40 @@
 /* =========================================
+   DASHBOARD LOADING
+========================================= */
+
+.dashboard-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  width: 100%;
+  min-height: calc(100vh - 76px);
+  color: #888;
+  background: #080808;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-align: center;
+}
+
+.dashboard-spinner {
+  width: 30px;
+  height: 30px;
+  border: 2px solid #303030;
+  border-top-color: #f3f3f3;
+  border-radius: 50%;
+  animation: dashboard-spin 0.75s linear infinite;
+}
+
+@keyframes dashboard-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================================
    DASHBOARD OVERVIEW
 ========================================= */
 
@@ -15,6 +51,117 @@
 .dashboard-overview *::before,
 .dashboard-overview *::after {
   box-sizing: border-box;
+}
+
+/* =========================================
+   PAGE ENTRANCE ANIMATION
+========================================= */
+
+.dashboard-overview--loaded {
+  animation: dashboard-page-enter 0.55s ease both;
+}
+
+.dashboard-animate {
+  opacity: 0;
+  animation: dashboard-content-enter 0.65s ease forwards;
+}
+
+.dashboard-animate--1 {
+  animation-delay: 0.08s;
+}
+
+.dashboard-animate--2 {
+  animation-delay: 0.16s;
+}
+
+.dashboard-animate--3 {
+  animation-delay: 0.24s;
+}
+
+.dashboard-animate--4 {
+  animation-delay: 0.32s;
+}
+
+.dashboard-animate--5 {
+  animation-delay: 0.4s;
+}
+
+.dashboard-day-group {
+  animation: dashboard-group-enter 0.45s ease both;
+}
+
+.dashboard-day-group:nth-child(1) {
+  animation-delay: 0.08s;
+}
+
+.dashboard-day-group:nth-child(2) {
+  animation-delay: 0.13s;
+}
+
+.dashboard-day-group:nth-child(3) {
+  animation-delay: 0.18s;
+}
+
+.dashboard-day-group:nth-child(4) {
+  animation-delay: 0.23s;
+}
+
+.dashboard-day-group:nth-child(5) {
+  animation-delay: 0.28s;
+}
+
+.dashboard-day-group:nth-child(6) {
+  animation-delay: 0.33s;
+}
+
+.dashboard-day-group:nth-child(7) {
+  animation-delay: 0.38s;
+}
+
+.dashboard-day-group:nth-child(8) {
+  animation-delay: 0.43s;
+}
+
+.dashboard-day-group:nth-child(9) {
+  animation-delay: 0.48s;
+}
+
+.dashboard-day-group:nth-child(10) {
+  animation-delay: 0.53s;
+}
+
+@keyframes dashboard-page-enter {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dashboard-content-enter {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dashboard-group-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* =========================================
@@ -89,12 +236,12 @@
 }
 
 /* =========================================
-   STATS
+   STATS — FOUR CARDS
 ========================================= */
 
 .dashboard-stats {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 13px;
   margin-bottom: 45px;
 }
@@ -102,6 +249,7 @@
 .dashboard-stat-card {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   min-height: 145px;
   padding: 20px;
   background: #151515;
@@ -123,9 +271,13 @@
 .dashboard-stat-card__top svg {
   width: 16px;
   height: 16px;
+  flex-shrink: 0;
 }
 
 .dashboard-stat-card > strong {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
   margin-top: 17px;
   color: #f3f3f3;
   font-size: 35px;
@@ -134,10 +286,18 @@
   line-height: 1;
 }
 
+.dashboard-stat-total {
+  color: #777;
+  font-size: 0.65em;
+  font-weight: 400;
+  letter-spacing: -0.5px;
+}
+
 .dashboard-stat-card__description {
   margin-top: 10px;
   color: #888;
   font-size: 10px;
+  line-height: 1.5;
 }
 
 /* =========================================
@@ -197,78 +357,297 @@
 }
 
 /* =========================================
-   UPCOMING LIST
+   COLLABORATION DEADLINES
 ========================================= */
 
-.dashboard-upcoming-list {
-  overflow: hidden;
-  background: #151515;
-  border: 1px solid #292929;
-  border-radius: 5px;
+.dashboard-deadlines {
+  margin-bottom: 42px;
 }
 
-.dashboard-upcoming-item {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  min-height: 78px;
-  padding: 14px 19px;
-  border-bottom: 1px solid #292929;
-}
-
-.dashboard-upcoming-item:last-child {
-  border-bottom: 0;
-}
-
-.dashboard-upcoming-date {
+.dashboard-deadlines-list {
   display: flex;
   flex-direction: column;
-  flex: 0 0 95px;
-  gap: 5px;
+  gap: 10px;
 }
 
-.dashboard-upcoming-date span {
-  color: #888;
-  font-size: 10px;
+.dashboard-deadline-item {
+  display: block;
+  padding: 20px 22px;
+  background: var(--dash-card, #111111);
+  border: 1px solid var(--dash-border, #252525);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease;
 }
 
-.dashboard-upcoming-date strong {
-  color: #f3f3f3;
-  font-size: 12px;
+.dashboard-deadline-item:hover {
+  border-color: #666;
+  transform: translateY(-2px);
 }
 
-.dashboard-upcoming-info {
+.dashboard-deadline-item__main {
   display: flex;
-  flex: 1;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.dashboard-deadline-item__info {
+  display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
 }
 
-.dashboard-upcoming-info strong {
+.dashboard-deadline-item__info strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--dash-text, #f5f5f5);
+}
+
+.dashboard-deadline-item__info > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--dash-muted, #777);
+  font-size: 11px;
+}
+
+.dashboard-deadline-item__info > span svg {
+  width: 12px;
+  height: 12px;
+}
+
+.dashboard-deadline-badge {
+  flex-shrink: 0;
+  padding: 6px 9px;
+  border: 1px solid currentColor;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+}
+
+.dashboard-deadline-badge--overdue {
+  color: #e07878;
+}
+
+.dashboard-deadline-badge--today {
+  color: #e5c453;
+}
+
+.dashboard-deadline-badge--urgent {
+  color: #d6c17a;
+}
+
+.dashboard-deadline-badge--upcoming {
+  color: var(--dash-muted, #888);
+}
+
+.dashboard-deadline-item__progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.dashboard-deadline-progress {
+  flex: 1;
+  height: 3px;
+  background: var(--dash-border, #292929);
+  overflow: hidden;
+}
+
+.dashboard-deadline-progress span {
+  display: block;
+  height: 100%;
+  background: var(--dash-text, #f5f5f5);
+  transition: width 0.3s ease;
+}
+
+.dashboard-deadline-item__progress > span {
+  min-width: 75px;
+  text-align: right;
+  color: var(--dash-muted, #777);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.dashboard-deadlines-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 150px;
+  border: 1px solid var(--dash-border, #252525);
+  background: var(--dash-card, #111111);
+  text-align: center;
+}
+
+.dashboard-deadlines-empty > svg {
+  font-size: 22px;
+  color: var(--dash-muted, #777);
+}
+
+.dashboard-deadlines-empty strong {
+  color: var(--dash-text, #f5f5f5);
+  font-size: 13px;
+}
+
+.dashboard-deadlines-empty p {
+  margin: 0;
+  color: var(--dash-muted, #777);
+  font-size: 11px;
+}
+
+/* =========================================
+   UPCOMING CONTENT — DAILY GROUPS
+========================================= */
+
+.dashboard-upcoming-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.dashboard-day-group {
+  min-width: 0;
+  padding: 18px;
+  background: #151515;
+  border: 1px solid #292929;
+  border-radius: 5px;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.dashboard-day-group:hover {
+  border-color: #505050;
+  background: #181818;
+}
+
+/* DAY HEADER */
+
+.dashboard-day-group__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #292929;
+}
+
+.dashboard-day-group__date {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dashboard-day-group__date > span {
+  color: #f3f3f3;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.dashboard-day-group__date > strong {
+  color: #777;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.dashboard-day-group__indicator {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #353535;
+  color: #aaa;
+  font-family: monospace;
+  font-size: 11px;
+}
+
+/* POSTS */
+
+.dashboard-day-group__posts {
+  display: flex;
+  flex-direction: column;
+}
+
+.dashboard-day-post {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 15px 0;
+  border-bottom: 1px solid #292929;
+}
+
+.dashboard-day-post:last-child {
+  border-bottom: 0;
+}
+
+.dashboard-day-post__number {
+  flex-shrink: 0;
+  color: #666;
+  font-family: monospace;
+  font-size: 10px;
+}
+
+.dashboard-day-post__info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.dashboard-day-post__info strong {
   overflow: hidden;
   color: #f3f3f3;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.dashboard-upcoming-info span {
+.dashboard-day-post__info span {
   color: #888;
+  font-size: 9px;
+}
+
+.dashboard-day-post__time {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  color: #aaa;
+  font-family: monospace;
   font-size: 10px;
 }
 
-.dashboard-planned-badge {
-  padding: 6px 9px;
-  border: 1px solid #353535;
-  border-radius: 3px;
-  background: #202020;
-  color: #aaa;
+.dashboard-day-post__time svg {
+  width: 12px;
+  height: 12px;
+  color: #777;
+}
+
+/* GROUP FOOTER */
+
+.dashboard-day-group__footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid #292929;
+  color: #777;
+  font-family: monospace;
   font-size: 8px;
-  font-weight: 700;
-  letter-spacing: 0.6px;
-  white-space: nowrap;
+  letter-spacing: 0.08em;
 }
 
 /* =========================================
@@ -417,22 +796,35 @@
 }
 
 /* =========================================
-   RESPONSIVE
+   RESPONSIVE — TABLET
 ========================================= */
 
-@media (max-width: 900px) {
-  .dashboard-stats {
-    gap: 9px;
+@media (max-width: 1000px) {
+  .dashboard-overview {
+    padding: 30px;
   }
 
-  .dashboard-stat-card {
-    padding: 16px;
+  .dashboard-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .dashboard-upcoming-groups {
+    grid-template-columns: 1fr;
   }
 }
+
+/* =========================================
+   RESPONSIVE — MOBILE
+========================================= */
 
 @media (max-width: 680px) {
   .dashboard-overview {
     padding: 25px 17px;
+  }
+
+  .dashboard-loading {
+    min-height: calc(100dvh - 76px);
   }
 
   .dashboard-welcome {
@@ -455,26 +847,49 @@
     padding: 15px;
   }
 
+  .dashboard-stat-card__top {
+    font-size: 8px;
+  }
+
   .dashboard-stat-card > strong {
     font-size: 30px;
+  }
+
+  .dashboard-stat-card__description {
+    font-size: 9px;
   }
 
   .dashboard-section-heading {
     align-items: flex-start;
   }
 
-  .dashboard-upcoming-item {
-    gap: 12px;
-    padding: 13px 12px;
+  .dashboard-upcoming-groups {
+    gap: 10px;
   }
 
-  .dashboard-upcoming-date {
-    flex-basis: 75px;
+  .dashboard-day-group {
+    padding: 15px;
   }
 
-  .dashboard-planned-badge {
-    padding: 5px 6px;
-    font-size: 7px;
+  .dashboard-day-group__date > span {
+    font-size: 16px;
+  }
+
+  .dashboard-day-post {
+    gap: 10px;
+  }
+
+  .dashboard-deadline-item {
+    padding: 16px;
+  }
+
+  .dashboard-deadline-item__info strong {
+    font-size: 12px;
+  }
+
+  .dashboard-deadline-badge {
+    font-size: 8px;
+    padding: 5px 7px;
   }
 
   .dashboard-quick-access {
@@ -488,13 +903,25 @@
   }
 }
 
+/* =========================================
+   SMALL MOBILE
+========================================= */
+
 @media (max-width: 380px) {
   .dashboard-stats {
     grid-template-columns: 1fr;
   }
 
-  .dashboard-upcoming-item {
+  .dashboard-day-post {
     gap: 8px;
+  }
+
+  .dashboard-day-post__info strong {
+    font-size: 10px;
+  }
+
+  .dashboard-day-post__time {
+    font-size: 9px;
   }
 }
 
@@ -503,9 +930,22 @@
 ========================================= */
 
 @media (prefers-reduced-motion: reduce) {
+  .dashboard-overview--loaded,
+  .dashboard-animate,
+  .dashboard-day-group {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .dashboard-spinner {
+    animation-duration: 1.8s;
+  }
+
   .dashboard-primary-button,
   .dashboard-text-link,
-  .dashboard-quick-link {
+  .dashboard-quick-link,
+  .dashboard-deadline-item {
     transition: none;
   }
 }

@@ -30,6 +30,11 @@ const mainNavigation = [
     end: true,
   },
   {
+    label: "Brand Collaboration",
+    path: "/dashboard/brand-collaboration",
+    icon: FiBriefcase,
+  },
+  {
     label: "Content Schedule",
     path: "/dashboard/content-schedule",
     icon: FiCalendar,
@@ -43,7 +48,6 @@ const mainNavigation = [
 
 const comingSoonNavigation = [
   { label: "Ideas & Scripts", icon: FiSun },
-  { label: "Brand Collaboration", icon: FiBriefcase },
   { label: "Analytics", icon: FiBarChart2 },
   { label: "Finance", icon: FiDollarSign },
 ];
@@ -62,12 +66,17 @@ const DashboardLayout = ({ theme }) => {
 
   const isContentSchedule = location.pathname.includes("/content-schedule");
   const isProfile = location.pathname.includes("/profile");
+  const isBrandCollaboration = location.pathname.startsWith(
+    "/dashboard/brand-collaboration",
+  );
 
   const pageTitle = isContentSchedule
     ? "Content Schedule"
     : isProfile
       ? "Profile"
-      : "Overview";
+      : isBrandCollaboration
+        ? "Brand Collaboration"
+        : "Overview";
 
   // =========================================
   // FETCH CREATOR PROFILE

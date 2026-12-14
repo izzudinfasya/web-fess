@@ -41,6 +41,7 @@ const Profile = () => {
   const [socials, setSocials] = useState(initialSocials);
 
   const [loading, setLoading] = useState(true);
+  const [showContent, setShowContent] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -117,6 +118,17 @@ const Profile = () => {
 
     fetchProfile();
   }, []);
+
+  // SHOW CONTENT AFTER LOADING
+  useEffect(() => {
+    if (!loading) {
+      const timer = setTimeout(() => {
+        setShowContent(true);
+      }, 100);
+
+      return () => clearTimeout(timer);
+    }
+  }, [loading]);
 
   // HANDLE SOCIAL INPUT
   const handleSocialChange = (platform, field, value) => {
@@ -276,6 +288,7 @@ const Profile = () => {
     }
   };
 
+  // LOADING
   if (loading) {
     return (
       <main className="profile-page">
@@ -288,7 +301,9 @@ const Profile = () => {
   }
 
   return (
-    <main className="profile-page">
+    <main
+      className={`profile-page ${showContent ? "profile-page--visible" : ""}`}
+    >
       <form onSubmit={handleSave}>
         {/* PAGE HEADING */}
         <section className="profile-heading">
@@ -327,10 +342,11 @@ const Profile = () => {
 
         {/* CREATOR PROFILE */}
         <section className="profile-card">
-          <div className="profile-card-heading">
+          <div className="profile-card-heading profile-card-heading--creator">
             <div className="profile-card-icon">
               <FiUser />
             </div>
+
             <div>
               <h2>Creator Profile</h2>
               <p>Your public creator identity.</p>
@@ -409,6 +425,7 @@ const Profile = () => {
             <div className="profile-card-icon">
               <FiLink />
             </div>
+
             <div>
               <h2>Social Accounts</h2>
               <p>Manage your public social media information.</p>
