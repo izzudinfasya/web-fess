@@ -1,0 +1,272 @@
+/* ========================================
+   LOGIN PAGE
+======================================== */
+
+.cs-auth-page,
+.cs-auth-loading {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--page-bg, #050505);
+  color: var(--text, #f5f5f5);
+  font-family: inherit;
+}
+
+.cs-auth-page {
+  position: relative;
+  overflow: hidden;
+}
+
+/* ========================================
+   LOGIN CARD
+======================================== */
+
+.cs-auth-card {
+  width: 100%;
+  max-width: 390px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+
+  animation: cs-login-enter 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  transition:
+    opacity 0.4s ease,
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.4s ease;
+}
+
+.cs-auth-page.is-transitioning .cs-auth-card {
+  opacity: 0;
+  transform: translateY(-20px) scale(0.97);
+  filter: blur(8px);
+  pointer-events: none;
+}
+
+/* ========================================
+   BRAND
+======================================== */
+
+.cs-auth-brand {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+
+  animation: cs-login-item 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  animation-delay: 0.12s;
+}
+
+.cs-auth-brand span {
+  opacity: 0.5;
+}
+
+/* ========================================
+   HEADING
+======================================== */
+
+.cs-auth-heading {
+  animation: cs-login-item 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  animation-delay: 0.2s;
+}
+
+.cs-auth-heading h1 {
+  margin: 0 0 8px;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -1.4px;
+}
+
+.cs-auth-heading p,
+.cs-auth-footer {
+  margin: 0;
+  color: var(--muted, #888);
+  font-size: 13px;
+}
+
+/* ========================================
+   INPUT FIELDS
+======================================== */
+
+.cs-auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+
+  animation: cs-login-item 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cs-auth-field:nth-of-type(3) {
+  animation-delay: 0.3s;
+}
+
+.cs-auth-field:nth-of-type(4) {
+  animation-delay: 0.4s;
+}
+
+.cs-auth-field label {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cs-auth-field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 14px;
+
+  border: 1px solid var(--border, #292929);
+  border-radius: 8px;
+
+  outline: none;
+  background: transparent;
+  color: var(--text, #f5f5f5);
+
+  font: inherit;
+  font-size: 13px;
+
+  transition: border-color 0.2s ease;
+}
+
+.cs-auth-field input:focus {
+  border-color: var(--text, #f5f5f5);
+}
+
+.cs-auth-field input::placeholder {
+  color: var(--muted, #777);
+}
+
+.cs-auth-field input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ========================================
+   ERROR
+======================================== */
+
+.cs-auth-error {
+  padding: 11px 12px;
+
+  border: 1px solid #b94a4a;
+  border-radius: 7px;
+
+  color: #e58b8b;
+  font-size: 12px;
+  line-height: 1.5;
+
+  animation: cs-login-item 0.4s ease both;
+}
+
+/* ========================================
+   SUBMIT BUTTON
+======================================== */
+
+.cs-auth-submit {
+  width: 100%;
+  padding: 14px;
+
+  border: 1px solid var(--text, #f5f5f5);
+  border-radius: 8px;
+
+  background: var(--text, #f5f5f5);
+  color: var(--page-bg, #050505);
+
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+
+  animation: cs-login-item 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  animation-delay: 0.5s;
+}
+
+.cs-auth-submit:hover:not(:disabled) {
+  opacity: 0.85;
+  transform: translateY(-1px);
+}
+
+.cs-auth-submit:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.cs-auth-submit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ========================================
+   FOOTER
+======================================== */
+
+.cs-auth-footer {
+  text-align: center;
+  font-size: 11px;
+
+  animation: cs-login-item 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  animation-delay: 0.6s;
+}
+
+/* ========================================
+   LOADING
+======================================== */
+
+.cs-auth-loading {
+  font-size: 13px;
+  color: var(--muted, #888);
+}
+
+/* ========================================
+   ANIMATIONS
+======================================== */
+
+@keyframes cs-login-enter {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+    filter: blur(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes cs-login-item {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ========================================
+   REDUCED MOTION
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-auth-card,
+  .cs-auth-brand,
+  .cs-auth-heading,
+  .cs-auth-field,
+  .cs-auth-error,
+  .cs-auth-submit,
+  .cs-auth-footer {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -12,12 +12,10 @@ import ReactSetupBanner from "../components/ReactSetupBanner";
 import FeaturedProducts from "../components/FeaturedProducts";
 import LinkButton from "../components/LinkButton";
 import Footer from "../components/Footer";
-import PageTransition from "../components/PageTransition";
 
 import { links } from "../data/links";
 
-const PersonalHub = ({ theme }) => {
-  const [transitionDone, setTransitionDone] = useState(false);
+const PersonalHub = () => {
   const [activeCTA, setActiveCTA] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
@@ -31,8 +29,6 @@ const PersonalHub = ({ theme }) => {
   ========================= */
 
   useEffect(() => {
-    if (!transitionDone) return;
-
     AOS.init({
       duration: 350,
       easing: "ease-out",
@@ -46,7 +42,7 @@ const PersonalHub = ({ theme }) => {
     return () => {
       AOS.refreshHard();
     };
-  }, [transitionDone]);
+  }, []);
 
   /* =========================
      AUTO SLIDER
@@ -137,11 +133,6 @@ const PersonalHub = ({ theme }) => {
 
   return (
     <main className="page">
-      <PageTransition
-        theme={theme}
-        onComplete={() => setTransitionDone(true)}
-      />
-
       <div className="container">
         {/* PROFILE */}
         <div data-aos="fade-up">

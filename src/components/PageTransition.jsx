@@ -1,37 +1,51 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import logo from "../assets/logo.png";
 import logoBlack from "../assets/logo-black.png";
 import "./PageTransition.css";
 
-const PageTransition = ({ theme, onComplete }) => {
-  const [isVisible, setIsVisible] = useState(true);
-  const [isLeaving, setIsLeaving] = useState(false);
+const PageTransition = ({ theme, isLeaving, onIntroComplete, onComplete }) => {
+  const [introLeaving, setIntroLeaving] = useState(false);
+
+  const introCallback = useRef(onIntroComplete);
+  const completeCallback = useRef(onComplete);
 
   const currentLogo = theme === "light" ? logoBlack : logo;
 
   useEffect(() => {
+    introCallback.current = onIntroComplete;
+    completeCallback.current = onComplete;
+  }, [onIntroComplete, onComplete]);
+
+  useEffect(() => {
     const leaveTimer = setTimeout(() => {
-      setIsLeaving(true);
+      setIntroLeaving(true);
     }, 1200);
 
-    const removeTimer = setTimeout(() => {
-      setIsVisible(false);
-      onComplete?.();
+    const navigateTimer = setTimeout(() => {
+      introCallback.current?.();
     }, 1700);
 
     return () => {
       clearTimeout(leaveTimer);
-      clearTimeout(removeTimer);
+      clearTimeout(navigateTimer);
     };
   }, []);
 
-  if (!isVisible) return null;
+  useEffect(() => {
+    if (!isLeaving) return;
+
+    const completeTimer = setTimeout(() => {
+      completeCallback.current?.();
+    }, 500);
+
+    return () => clearTimeout(completeTimer);
+  }, [isLeaving]);
 
   return (
     <div
       className={`page-transition ${
-        isLeaving ? "page-transition--leaving" : ""
-      }`}
+        introLeaving ? "page-transition--intro-leaving" : ""
+      } ${isLeaving ? "page-transition--leaving" : ""}`}
     >
       <div className="page-transition__content">
         <div className="page-transition__logo">

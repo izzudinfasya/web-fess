@@ -28,9 +28,13 @@
    LEAVING
 ========================= */
 
+.page-transition--intro-leaving {
+  opacity: 1;
+  pointer-events: all;
+}
+
 .page-transition--leaving {
   opacity: 0;
-
   pointer-events: none;
 }
 

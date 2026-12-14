@@ -1,66 +1,69 @@
+import { useEffect, useState } from "react";
 import { FaInstagram, FaTiktok } from "react-icons/fa";
 import { FiMail } from "react-icons/fi";
 
-import { socials } from "../data/links";
+import { supabase } from "../lib/supabase";
 
 import "./sociallinks.css";
 
-const socialData = {
-  TikTok: {
-    icon: <FaTiktok />,
-    value: "16.1K",
-    label: "Followers",
-  },
-  Instagram: {
-    icon: <FaInstagram />,
-    value: "4K",
-    label: "Followers",
-  },
+const iconMap = {
+  tiktok: <FaTiktok />,
+  instagram: <FaInstagram />,
+  email: <FiMail />,
 };
 
 const SocialLinks = () => {
+  const [socials, setSocials] = useState([]);
+
+  useEffect(() => {
+    const fetchSocials = async () => {
+      const { data, error } = await supabase
+        .from("social_links")
+        .select("id, name, url, display_value, display_label, icon_key")
+        .eq("is_active", true)
+        .order("sort_order", { ascending: true });
+
+      if (error) {
+        console.error("Failed to load social links:", error);
+        return;
+      }
+
+      setSocials(data || []);
+    };
+
+    fetchSocials();
+  }, []);
+
   return (
     <div className="social-links">
       {socials.map((social) => {
-        const data = socialData[social.name];
-
-        if (!data) return null;
+        const isEmail = social.icon_key === "email";
 
         return (
           <a
-            key={social.name}
+            key={social.id}
             href={social.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`${social.name} - ${data.value} ${data.label}`}
+            target={isEmail ? undefined : "_blank"}
+            rel={isEmail ? undefined : "noopener noreferrer"}
+            aria-label={`${social.name} - ${social.display_value} ${social.display_label}`}
             className="social-links__item"
           >
-            <span className="social-links__icon">{data.icon}</span>
+            <span className="social-links__icon">
+              {iconMap[social.icon_key]}
+            </span>
 
             <span className="social-links__info">
-              <span className="social-links__value">{data.value}</span>
+              <span className="social-links__value">
+                {social.display_value}
+              </span>
 
-              <span className="social-links__label">{data.label}</span>
+              <span className="social-links__label">
+                {social.display_label}
+              </span>
             </span>
           </a>
         );
       })}
-
-      <a
-        href="mailto:izzudinfasya@gmail.com"
-        className="social-links__item"
-        aria-label="Email for business inquiries"
-      >
-        <span className="social-links__icon">
-          <FiMail />
-        </span>
-
-        <span className="social-links__info">
-          <span className="social-links__value">Contact</span>
-
-          <span className="social-links__label">Business inquiries</span>
-        </span>
-      </a>
     </div>
   );
 };

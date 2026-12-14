@@ -1,0 +1,1131 @@
+.content-schedule {
+  --ex-bg: var(--page-bg, #050505);
+  --ex-text: var(--text, #f5f5f5);
+  --ex-border: var(--border, #252525);
+  --ex-muted: var(--muted, #666);
+
+  min-height: 100vh;
+  padding: 38px;
+  background: var(--ex-bg);
+  color: var(--ex-text);
+  font-family: "Space Grotesk", sans-serif;
+  transition:
+    background-color 0.45s ease,
+    color 0.45s ease;
+}
+
+.content-schedule * {
+  box-sizing: border-box;
+}
+
+.content-schedule button,
+.content-schedule input {
+  font-family: inherit;
+}
+
+.content-schedule button:focus-visible,
+.content-schedule input:focus-visible {
+  outline: 1px solid var(--ex-text);
+  outline-offset: 3px;
+}
+
+.content-schedule__container {
+  width: min(1200px, 100%);
+  margin: 0 auto;
+  animation: cs-content-enter 0.35s ease both;
+}
+
+@keyframes cs-content-enter {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cs-eyebrow {
+  display: block;
+  color: var(--ex-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+/* =========================================
+   HEADER
+========================================= */
+
+.cs-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding-bottom: 25px;
+  border-bottom: 1px solid var(--ex-border);
+}
+
+.cs-header h1 {
+  margin: 8px 0;
+  font-size: clamp(27px, 4vw, 36px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -1.5px;
+}
+
+.cs-header h1 span {
+  color: var(--ex-muted);
+}
+
+.cs-header p {
+  margin: 0;
+  color: var(--ex-muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.cs-header__date {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 14px;
+  border: 1px solid var(--ex-border);
+  color: var(--ex-text);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.cs-header__date svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+/* =========================================
+   STATS
+========================================= */
+
+.cs-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 28px 0 42px;
+  border: 1px solid var(--ex-border);
+}
+
+.cs-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 19px 22px;
+  border-right: 1px solid var(--ex-border);
+}
+
+.cs-stat:last-child {
+  border-right: 0;
+}
+
+.cs-stat span {
+  color: var(--ex-muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.cs-stat strong {
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* =========================================
+   WORKSPACE
+========================================= */
+
+.cs-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(280px, 0.8fr);
+  gap: 28px;
+  align-items: start;
+}
+
+/* =========================================
+   CALENDAR
+========================================= */
+
+.cs-calendar {
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--ex-border);
+}
+
+.cs-calendar__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.cs-calendar__header h2 {
+  margin: 8px 0 0;
+  font-size: 27px;
+  font-weight: 600;
+  letter-spacing: -0.06em;
+}
+
+.cs-calendar__navigation {
+  display: flex;
+  gap: 7px;
+}
+
+.cs-calendar__navigation button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--ex-border);
+  background: transparent;
+  color: var(--ex-text);
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.cs-calendar__navigation button:hover {
+  background: var(--ex-text);
+  color: var(--ex-bg);
+}
+
+.cs-calendar__navigation svg {
+  width: 16px;
+  height: 16px;
+}
+
+.cs-calendar__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.cs-calendar__weekday {
+  padding: 12px 0;
+  color: var(--ex-muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+.cs-calendar__day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: 0;
+  min-height: 88px;
+  gap: 10px;
+  padding: 13px 4px 8px;
+  border: 0;
+  border-top: 1px solid var(--ex-border);
+  background: transparent;
+  color: var(--ex-text);
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.cs-calendar__day:not(:nth-child(7n + 1)) {
+  border-left: 1px solid var(--ex-border);
+}
+
+.cs-calendar__day-number {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cs-calendar__day.is-outside {
+  color: var(--ex-muted);
+  opacity: 0.45;
+}
+
+.cs-calendar__day.is-today .cs-calendar__day-number {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border: 1px solid var(--ex-text);
+  border-radius: 50%;
+}
+
+.cs-calendar__day.is-selected {
+  background: var(--ex-text);
+  color: var(--ex-bg);
+}
+
+.cs-calendar__day.is-selected .cs-calendar__day-number {
+  color: var(--ex-bg);
+}
+
+.cs-calendar__day.is-selected.is-today .cs-calendar__day-number {
+  border-color: var(--ex-bg);
+}
+
+.cs-calendar__day:hover:not(.is-selected) {
+  background: rgba(128, 128, 128, 0.12);
+}
+
+/* STATUS COLORS */
+
+.cs-calendar__indicators {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+
+.cs-calendar__indicators span,
+.cs-calendar__legend i {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+/* PLANNED - YELLOW */
+
+.cs-calendar__indicators .is-planned,
+.cs-calendar__legend .is-planned {
+  background: #facc15;
+}
+
+/* UPLOADED - GREEN */
+
+.cs-calendar__indicators .is-posted,
+.cs-calendar__legend .is-posted {
+  background: #22c55e;
+}
+
+.cs-calendar__day-count {
+  font-size: 8px;
+  opacity: 0.7;
+}
+
+.cs-calendar__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--ex-border);
+}
+
+.cs-calendar__legend span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ex-muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+/* =========================================
+   SELECTED DAY
+========================================= */
+
+.cs-detail {
+  min-width: 0;
+  padding: 23px;
+  border: 1px solid var(--ex-border);
+}
+
+.cs-detail__header {
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--ex-border);
+}
+
+.cs-detail__header h3 {
+  margin: 15px 0 3px;
+  font-size: 48px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.08em;
+}
+
+.cs-detail__header p {
+  margin: 8px 0 0;
+  color: var(--ex-muted);
+  font-size: 11px;
+  text-transform: capitalize;
+}
+
+.cs-detail__summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 17px 0;
+  border-bottom: 1px solid var(--ex-border);
+}
+
+.cs-detail__summary span {
+  color: var(--ex-muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.cs-detail__summary strong {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-detail__items {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 17px 0;
+}
+
+.cs-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 35px 10px;
+  text-align: center;
+}
+
+.cs-empty svg {
+  width: 24px;
+  height: 24px;
+  color: var(--ex-muted);
+}
+
+.cs-empty span {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.cs-empty p {
+  margin: 0;
+  color: var(--ex-muted);
+  font-size: 11px;
+}
+
+/* =========================================
+   CONTENT ITEM
+========================================= */
+
+.cs-item {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--ex-border);
+  transition:
+    border-color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.cs-item.is-posted {
+  opacity: 0.62;
+}
+
+.cs-item__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cs-item__top > span {
+  color: var(--ex-muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.cs-item__delete {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border: 0;
+  background: transparent;
+  color: var(--ex-muted);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.cs-item__delete:hover {
+  color: #e66;
+}
+
+.cs-item__delete svg {
+  width: 13px;
+  height: 13px;
+}
+
+.cs-item h4 {
+  margin: 9px 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.cs-item.is-posted h4 {
+  text-decoration: line-through;
+}
+
+.cs-item__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  color: var(--ex-muted);
+  font-size: 10px;
+}
+
+.cs-item__meta span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.cs-item__meta svg {
+  width: 12px;
+  height: 12px;
+}
+
+.cs-item__status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  margin-top: 14px;
+  padding: 10px;
+  border: 1px solid var(--ex-border);
+  background: transparent;
+  color: var(--ex-text);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.cs-item__status:hover {
+  border-color: var(--ex-text);
+}
+
+.cs-item__status > span {
+  width: 7px;
+  height: 7px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+
+.cs-item.is-posted .cs-item__status {
+  border-color: var(--ex-text);
+  background: var(--ex-text);
+  color: var(--ex-bg);
+}
+
+.cs-item__status svg {
+  width: 12px;
+  height: 12px;
+}
+
+.cs-item button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   ADD CONTENT BUTTON
+========================================= */
+
+.cs-add-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 13px;
+  border: 1px solid var(--ex-text);
+  background: var(--ex-text);
+  color: var(--ex-bg);
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.cs-add-button:hover {
+  background: transparent;
+  color: var(--ex-text);
+}
+
+.cs-add-button svg {
+  width: 14px;
+  height: 14px;
+}
+
+.cs-limit {
+  padding: 13px 8px;
+  border: 1px solid var(--ex-border);
+  color: var(--ex-muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-align: center;
+}
+
+/* =========================================
+   ADD CONTENT FORM
+========================================= */
+
+.cs-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  margin-top: 15px;
+  padding: 15px;
+  border: 1px solid var(--ex-border);
+  animation: cs-form-enter 0.2s ease;
+}
+
+@keyframes cs-form-enter {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cs-form__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 7px;
+}
+
+.cs-form__header span,
+.cs-form label {
+  color: var(--ex-muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+}
+
+.cs-form__header button {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border: 0;
+  background: transparent;
+  color: var(--ex-text);
+  cursor: pointer;
+}
+
+.cs-form__header svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* TEXT INPUT */
+
+.cs-form > input:not([type="time"]) {
+  width: 100%;
+  min-width: 0;
+  min-height: 43px;
+  padding: 11px 12px;
+  border: 1px solid var(--ex-border);
+  border-radius: 0;
+  outline: none;
+  background: var(--ex-bg);
+  color: var(--ex-text);
+  font-size: 12px;
+  transition: border-color 0.2s ease;
+}
+
+.cs-form > input:not([type="time"]):focus {
+  border-color: var(--ex-text);
+}
+
+.cs-form > input::placeholder {
+  color: var(--ex-muted);
+  opacity: 0.75;
+}
+
+/* =========================================
+   PLATFORM SELECTOR
+========================================= */
+
+.cs-platform-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.cs-platform-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  min-height: 42px;
+  padding: 10px;
+  border: 1px solid var(--ex-border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ex-muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.cs-platform-option:hover:not(:disabled) {
+  border-color: var(--ex-text);
+  color: var(--ex-text);
+}
+
+.cs-platform-option.is-active {
+  border-color: var(--ex-text);
+  background: var(--ex-text);
+  color: var(--ex-bg);
+}
+
+.cs-platform-option:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.cs-platform-option__indicator {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  transition: background 0.2s ease;
+}
+
+.cs-platform-option.is-active .cs-platform-option__indicator {
+  background: var(--ex-bg);
+  border-color: var(--ex-bg);
+}
+
+/* =========================================
+   UPLOAD TIME FIELD
+========================================= */
+
+.cs-time-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--ex-border);
+  background: var(--ex-bg);
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.cs-time-field:hover,
+.cs-time-field:focus-within {
+  border-color: var(--ex-text);
+}
+
+.cs-time-field > svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--ex-muted);
+  pointer-events: none;
+}
+
+.cs-form .cs-time-field input[type="time"] {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ex-text);
+  font-size: 13px;
+  cursor: pointer;
+  color-scheme: inherit;
+  appearance: auto;
+  -webkit-appearance: auto;
+}
+
+.cs-form .cs-time-field input[type="time"]:focus {
+  border: 0;
+  outline: none;
+}
+
+.cs-time-field input[type="time"]::-webkit-calendar-picker-indicator {
+  display: none;
+  -webkit-appearance: none;
+}
+
+.cs-time-field input[type="time"]::-webkit-clear-button,
+.cs-time-field input[type="time"]::-webkit-inner-spin-button {
+  display: none;
+}
+
+.cs-time-field input[type="time"]::-webkit-datetime-edit {
+  cursor: pointer;
+}
+
+.cs-time-field input[type="time"]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   FORM SUBMIT
+========================================= */
+
+.cs-form__submit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  margin-top: 7px;
+  padding: 13px 12px;
+  border: 1px solid var(--ex-text);
+  background: var(--ex-text);
+  color: var(--ex-bg);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.cs-form__submit:hover:not(:disabled) {
+  background: transparent;
+  color: var(--ex-text);
+}
+
+.cs-form__submit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.cs-form__submit svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* =========================================
+   THEME
+========================================= */
+
+:root[data-theme="dark"] .content-schedule {
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] .content-schedule {
+  color-scheme: light;
+}
+
+/* =========================================
+   DATABASE ERROR
+========================================= */
+
+.cs-database-error {
+  margin-bottom: 20px;
+  padding: 13px 15px;
+  border: 1px solid #b85c5c;
+  color: #d98282;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* =========================================
+   LOADING SCREEN
+========================================= */
+
+.cs-loading-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  width: 100%;
+  min-height: calc(100vh - 76px);
+  color: var(--ex-muted);
+}
+
+.cs-loading-screen span {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.cs-loading-spinner {
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--ex-border);
+  border-top-color: var(--ex-text);
+  border-radius: 50%;
+  animation: cs-spinner-rotate 0.75s linear infinite;
+}
+
+@keyframes cs-spinner-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================================
+   FOOTER
+========================================= */
+
+.cs-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  margin-top: 45px;
+  padding-top: 18px;
+  border-top: 1px solid var(--ex-border);
+  color: var(--ex-muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+/* =========================================
+   RESPONSIVE - TABLET
+========================================= */
+
+@media (max-width: 800px) {
+  .content-schedule {
+    padding: 45px 18px 35px;
+  }
+
+  .cs-workspace {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .cs-detail {
+    width: 100%;
+  }
+
+  .cs-calendar__day {
+    min-height: 78px;
+  }
+
+  .cs-loading-screen {
+    min-height: calc(100vh - 80px);
+  }
+}
+
+/* =========================================
+   RESPONSIVE - MOBILE
+========================================= */
+
+@media (max-width: 520px) {
+  .content-schedule {
+    padding: 35px 14px;
+  }
+
+  .cs-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 20px;
+    padding-bottom: 28px;
+  }
+
+  .cs-header h1 {
+    font-size: 34px;
+    line-height: 1.2;
+    letter-spacing: -1.2px;
+  }
+
+  .cs-header__date {
+    align-self: flex-start;
+    font-size: 10px;
+  }
+
+  .cs-stats {
+    margin: 22px 0 28px;
+  }
+
+  .cs-stat {
+    gap: 9px;
+    padding: 14px 10px;
+  }
+
+  .cs-stat span {
+    font-size: 8px;
+    letter-spacing: 0.06em;
+  }
+
+  .cs-stat strong {
+    font-size: 24px;
+  }
+
+  .cs-workspace {
+    gap: 18px;
+  }
+
+  .cs-calendar {
+    padding: 15px 10px;
+  }
+
+  .cs-calendar__header {
+    margin-bottom: 18px;
+  }
+
+  .cs-calendar__header h2 {
+    font-size: 23px;
+  }
+
+  .cs-calendar__day {
+    min-height: 67px;
+    padding: 10px 2px 7px;
+    gap: 7px;
+  }
+
+  .cs-calendar__weekday {
+    padding: 10px 0;
+    font-size: 8px;
+  }
+
+  .cs-calendar__day-number {
+    font-size: 11px;
+  }
+
+  .cs-calendar__legend {
+    gap: 13px;
+    margin-top: 17px;
+    padding-top: 14px;
+  }
+
+  .cs-detail {
+    padding: 17px;
+  }
+
+  .cs-detail__header h3 {
+    font-size: 42px;
+  }
+
+  .cs-form {
+    padding: 12px;
+  }
+
+  .cs-platform-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .cs-platform-option {
+    min-height: 42px;
+    padding: 10px 9px;
+    font-size: 10px;
+  }
+
+  .cs-footer {
+    flex-direction: column;
+    gap: 8px;
+    font-size: 8px;
+  }
+
+  .cs-loading-screen {
+    min-height: calc(100vh - 70px);
+  }
+}
+
+/* =========================================
+   SMALL MOBILE
+========================================= */
+
+@media (max-width: 360px) {
+  .content-schedule {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .cs-calendar {
+    padding-right: 7px;
+    padding-left: 7px;
+  }
+
+  .cs-calendar__day {
+    min-height: 58px;
+  }
+
+  .cs-calendar__weekday {
+    font-size: 7px;
+  }
+
+  .cs-calendar__day-number {
+    font-size: 10px;
+  }
+
+  .cs-stat {
+    padding: 12px 7px;
+  }
+
+  .cs-stat span {
+    font-size: 7px;
+  }
+
+  .cs-stat strong {
+    font-size: 21px;
+  }
+
+  .cs-detail {
+    padding: 13px;
+  }
+}
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-loading-spinner {
+    animation-duration: 1.8s;
+  }
+
+  .content-schedule__container {
+    animation: none;
+  }
+}

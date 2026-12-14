@@ -1,14 +1,53 @@
+import { useEffect, useState } from "react";
+import { supabase } from "../lib/supabase";
 import "./profile.css";
 
 const Profile = () => {
+  const [profile, setProfile] = useState({
+    username: "@fesnotyours",
+    bio: "Desk Setup & Tech Creator",
+    avatar_url: "/profile.PNG",
+  });
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      const { data, error } = await supabase
+        .from("creator_profile")
+        .select("username, bio, avatar_url")
+        .limit(1)
+        .maybeSingle();
+
+      if (error) {
+        console.error("Failed to load creator profile:", error);
+        return;
+      }
+
+      if (data) {
+        setProfile({
+          username: data.username || "@fesnotyours",
+          bio: data.bio || "Desk Setup & Tech Creator",
+          avatar_url: data.avatar_url || "/profile.PNG",
+        });
+      }
+    };
+
+    fetchProfile();
+  }, []);
+
   return (
     <div className="profile">
       <div className="profile__image">
-        <img src="/profile.PNG" alt="Fess" />
+        <img
+          src={profile.avatar_url}
+          alt={profile.username}
+          onError={(e) => {
+            e.currentTarget.src = "/profile.PNG";
+          }}
+        />
       </div>
 
       <div className="profile__name">
-        <h1>@fesnotyours</h1>
+        <h1>{profile.username}</h1>
 
         <span className="profile__verified" aria-label="Verified">
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -21,7 +60,7 @@ const Profile = () => {
         </span>
       </div>
 
-      <p>Desk Setup & Tech Creator</p>
+      <p>{profile.bio}</p>
     </div>
   );
 };
