@@ -734,7 +734,6 @@ const ContentSchedule = ({ theme }) => {
 
           <footer className="cs-footer">
             <span>FESS / CONTENT MANAGEMENT</span>
-            <span>SUPABASE CLOUD DATABASE</span>
           </footer>
         </div>
       )}

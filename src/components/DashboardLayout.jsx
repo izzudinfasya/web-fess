@@ -119,6 +119,18 @@ const DashboardLayout = ({ theme }) => {
     setIsMobileMenuOpen(false);
   };
 
+  useEffect(() => {
+    if (mobileMenuOpen) {
+      document.body.classList.add("mobile-menu-open");
+    } else {
+      document.body.classList.remove("mobile-menu-open");
+    }
+
+    return () => {
+      document.body.classList.remove("mobile-menu-open");
+    };
+  }, [mobileMenuOpen]);
+
   // =========================================
   // LOGOUT
   // =========================================
