@@ -49,7 +49,7 @@ const Profile = ({ theme }) => {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  const { pageTitle } = useOutletContext();
+  const { pageTitle, pageSection } = useOutletContext();
 
   // FETCH PROFILE
   useEffect(() => {
@@ -316,7 +316,7 @@ const Profile = ({ theme }) => {
         <section className="profile-heading">
           <div>
             <div className="dashboard-breadcrumb">
-              <span>WORKSPACE</span>
+              <span>{pageSection}</span>
               <span className="dashboard-breadcrumb__separator">/</span>
               <strong>{pageTitle.toUpperCase()}</strong>
             </div>

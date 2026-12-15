@@ -73,7 +73,8 @@ const formatDeadlineDate = (dateString) => {
 
 const Dashboard = ({ theme }) => {
   const themeClass = theme || "dark";
-  const { pageTitle } = useOutletContext();
+  const { pageTitle, pageSection } = useOutletContext();
+
   const [stats, setStats] = useState({
     total: 0,
     uploaded: 0,
@@ -271,7 +272,7 @@ const Dashboard = ({ theme }) => {
       <section className="dashboard-welcome dashboard-animate dashboard-animate--1">
         <div>
           <div className="dashboard-breadcrumb">
-            <span>WORKSPACE</span>
+            <span>{pageSection}</span>
             <span className="dashboard-breadcrumb__separator">/</span>
             <strong>{pageTitle.toUpperCase()}</strong>
           </div>

@@ -92,7 +92,7 @@ const getProgress = (collaboration) => {
 };
 
 function BrandCollaboration({ theme = "dark" }) {
-  const { pageTitle } = useOutletContext();
+  const { pageTitle, pageSection } = useOutletContext();
 
   const themeClass = theme === "light" ? "light" : "dark";
 
@@ -612,7 +612,7 @@ function BrandCollaboration({ theme = "dark" }) {
       <div className="collaboration-header collaboration-animate collaboration-animate--1">
         <div>
           <div className="collaboration-eyebrow dashboard-breadcrumb">
-            <span>WORKSPACE</span>
+            <span>{pageSection}</span>
             <span className="dashboard-breadcrumb__separator">/</span>
             <strong>{pageTitle.toUpperCase()}</strong>
           </div>
@@ -693,7 +693,7 @@ function BrandCollaboration({ theme = "dark" }) {
       <section className="collaboration-list-section collaboration-animate collaboration-animate--3">
         <div className="collaboration-list-heading">
           <div>
-            <span className="collaboration-eyebrow">WORKSPACE</span>
+            <span className="collaboration-eyebrow-2">WORKSPACE</span>
             <h2>All Collaborations</h2>
             <p>Track and manage every brand partnership.</p>
           </div>

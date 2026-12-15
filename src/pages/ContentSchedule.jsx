@@ -190,18 +190,18 @@ const ContentSchedule = ({ theme }) => {
 
   const selectedItems = schedule[selectedDate] || [];
 
-  const totalScheduled = Object.values(schedule).reduce(
-    (total, items) => total + items.length,
-    0,
-  );
+  //   const totalScheduled = Object.values(schedule).reduce(
+  //     (total, items) => total + items.length,
+  //     0,
+  //   );
 
-  const totalPosted = Object.values(schedule).reduce(
-    (total, items) =>
-      total + items.filter((item) => item.status === "posted").length,
-    0,
-  );
+  //   const totalPosted = Object.values(schedule).reduce(
+  //     (total, items) =>
+  //       total + items.filter((item) => item.status === "posted").length,
+  //     0,
+  //   );
 
-  const totalPending = totalScheduled - totalPosted;
+  // //   const totalPending = totalScheduled - totalPosted;
 
   // =========================================
   // CALENDAR ACTIONS
@@ -604,7 +604,7 @@ const ContentSchedule = ({ theme }) => {
 
           {/* SUMMARY */}
 
-          <section className="cs-stats">
+          {/* <section className="cs-stats">
             <div className="cs-stat">
               <span>TOTAL CONTENT</span>
               <strong>{String(totalScheduled).padStart(2, "0")}</strong>
@@ -619,7 +619,7 @@ const ContentSchedule = ({ theme }) => {
               <span>UPCOMING</span>
               <strong>{String(totalPending).padStart(2, "0")}</strong>
             </div>
-          </section>
+          </section> */}
 
           {/* MAIN LAYOUT */}
 

@@ -64,8 +64,15 @@ const DashboardLayout = ({ theme }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [menuPath, setMenuPath] = useState(location.pathname);
 
+  const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
   // Mobile menu hanya terbuka pada route tempat menu dibuka.
   const mobileMenuOpen = isMobileMenuOpen && menuPath === location.pathname;
+
+  // =========================================
+  // PAGE NAVIGATION & BREADCRUMB
+  // =========================================
 
   const allNavigation = [...mainNavigation, ...accountNavigation];
 
@@ -76,6 +83,12 @@ const DashboardLayout = ({ theme }) => {
   );
 
   const pageTitle = activeNavigation?.label || "Overview";
+
+  const pageSection = accountNavigation.some(
+    (item) => item.path === activeNavigation?.path,
+  )
+    ? "ACCOUNT"
+    : "WORKSPACE";
 
   // =========================================
   // FETCH CREATOR PROFILE
@@ -140,19 +153,36 @@ const DashboardLayout = ({ theme }) => {
   }, [mobileMenuOpen]);
 
   // =========================================
-  // LOGOUT
+  // LOGOUT CONFIRMATION
   // =========================================
 
+  const openLogoutModal = () => {
+    setIsLogoutModalOpen(true);
+  };
+
+  const closeLogoutModal = () => {
+    if (isLoggingOut) return;
+
+    setIsLogoutModalOpen(false);
+  };
+
   const handleLogout = async () => {
+    if (isLoggingOut) return;
+
+    setIsLoggingOut(true);
+
     try {
       const { error } = await supabase.auth.signOut();
 
       if (error) throw error;
 
+      setIsLogoutModalOpen(false);
       closeMobileMenu();
+
       navigate("/login", { replace: true });
     } catch (error) {
       console.error("Failed to sign out:", error);
+      setIsLoggingOut(false);
     }
   };
 
@@ -248,6 +278,8 @@ const DashboardLayout = ({ theme }) => {
           </nav>
         </div>
 
+        {/* ACCOUNT NAVIGATION */}
+
         <div className="dashboard-nav-section">
           <span className="dashboard-nav-label">ACCOUNT</span>
 
@@ -292,7 +324,7 @@ const DashboardLayout = ({ theme }) => {
           <button
             type="button"
             className="dashboard-logout"
-            onClick={handleLogout}
+            onClick={openLogoutModal}
             title={isCollapsed ? "Sign out" : undefined}
           >
             <FiLogOut />
@@ -386,7 +418,7 @@ const DashboardLayout = ({ theme }) => {
                 <button
                   type="button"
                   className="dashboard-mobile-menu__logout"
-                  onClick={handleLogout}
+                  onClick={openLogoutModal}
                 >
                   <FiLogOut />
                   <span>Sign out</span>
@@ -399,9 +431,57 @@ const DashboardLayout = ({ theme }) => {
         {/* PAGE CONTENT */}
 
         <div className="dashboard-page">
-          <Outlet context={{ pageTitle }} />
+          <Outlet context={{ pageTitle, pageSection }} />
         </div>
       </main>
+
+      {/* LOGOUT CONFIRMATION MODAL */}
+
+      {isLogoutModalOpen && (
+        <div className="dashboard-modal-overlay" onClick={closeLogoutModal}>
+          <div
+            className="dashboard-logout-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="logout-modal-title"
+            aria-describedby="logout-modal-description"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="dashboard-logout-modal__icon">
+              <FiLogOut />
+            </div>
+
+            <div className="dashboard-logout-modal__content">
+              <h3 id="logout-modal-title">Sign out?</h3>
+
+              <p id="logout-modal-description">
+                Are you sure you want to sign out of your account? You will need
+                to log in again to access your workspace.
+              </p>
+            </div>
+
+            <div className="dashboard-logout-modal__actions">
+              <button
+                type="button"
+                className="dashboard-logout-modal__cancel"
+                onClick={closeLogoutModal}
+                disabled={isLoggingOut}
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                className="dashboard-logout-modal__confirm"
+                onClick={handleLogout}
+                disabled={isLoggingOut}
+              >
+                {isLoggingOut ? "Signing out..." : "Sign out"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

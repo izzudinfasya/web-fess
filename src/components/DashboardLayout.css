@@ -574,21 +574,15 @@
     left: 0;
     bottom: 0;
     z-index: 1101;
-
     width: min(290px, 85vw);
-
-    /* Viewport height fallback */
     height: 100vh;
     height: 100dvh;
     max-height: 100dvh;
-
     padding: 0;
     overflow: hidden;
-
     background: var(--dash-sidebar);
     border-right: 1px solid var(--dash-border);
     box-shadow: 15px 0 40px rgba(0, 0, 0, 0.2);
-
     animation: mobileSidebarEnter 0.25s ease;
     overscroll-behavior: contain;
   }
@@ -759,6 +753,164 @@ body.mobile-menu-open {
 }
 
 /* =========================================
+   LOGOUT CONFIRMATION MODAL
+========================================= */
+
+.dashboard-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+
+  background: rgba(0, 0, 0, 0.58);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+
+  animation: dashboardModalFadeIn 0.2s ease;
+}
+
+.dashboard-logout-modal {
+  width: 100%;
+  max-width: 390px;
+  padding: 28px;
+
+  border: 1px solid var(--dash-border);
+  border-radius: 12px;
+
+  background: var(--dash-card);
+  color: var(--dash-text);
+
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.3);
+
+  animation: dashboardModalSlideIn 0.25s ease;
+}
+
+/* Modal icon */
+
+.dashboard-logout-modal__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 46px;
+  height: 46px;
+
+  margin-bottom: 20px;
+
+  border: 1px solid var(--dash-border);
+  border-radius: 9px;
+
+  background: var(--dash-hover);
+  color: var(--dash-text);
+}
+
+.dashboard-logout-modal__icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+/* Modal content */
+
+.dashboard-logout-modal__content h3 {
+  margin: 0 0 9px;
+
+  color: var(--dash-text);
+
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.dashboard-logout-modal__content p {
+  margin: 0;
+
+  color: var(--dash-muted);
+
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+/* Modal actions */
+
+.dashboard-logout-modal__actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 26px;
+}
+
+.dashboard-logout-modal__actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: 1;
+  min-height: 43px;
+  padding: 0 14px;
+
+  border: 1px solid transparent;
+  border-radius: 6px;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+/* Cancel button */
+
+.dashboard-logout-modal__cancel {
+  background: var(--dash-hover);
+  border-color: var(--dash-border) !important;
+  color: var(--dash-text);
+}
+
+.dashboard-logout-modal__cancel:hover:not(:disabled) {
+  background: var(--dash-border);
+}
+
+/* Confirm button - dark theme */
+
+.dashboard-shell.dark .dashboard-logout-modal__confirm {
+  background: #eeeeee;
+  color: #111111;
+}
+
+.dashboard-shell.dark .dashboard-logout-modal__confirm:hover:not(:disabled) {
+  background: #ffffff;
+}
+
+/* Confirm button - light theme */
+
+.dashboard-shell:not(.dark) .dashboard-logout-modal__confirm {
+  background: #171717;
+  color: #ffffff;
+}
+
+.dashboard-shell:not(.dark)
+  .dashboard-logout-modal__confirm:hover:not(:disabled) {
+  background: #333333;
+}
+
+/* Disabled / loading state */
+
+.dashboard-logout-modal__actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* =========================================
    ANIMATIONS
 ========================================= */
 
@@ -782,6 +934,28 @@ body.mobile-menu-open {
   }
 }
 
+@keyframes dashboardModalFadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dashboardModalSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 /* =========================================
    ACCESSIBILITY
 ========================================= */
@@ -792,8 +966,22 @@ body.mobile-menu-open {
   .dashboard-sidebar-toggle,
   .dashboard-nav-item,
   .dashboard-mobile-menu,
-  .dashboard-mobile-menu-backdrop {
+  .dashboard-mobile-menu-backdrop,
+  .dashboard-modal-overlay,
+  .dashboard-logout-modal,
+  .dashboard-logout-modal__actions button {
     transition: none;
     animation: none;
+  }
+}
+
+/* =========================================
+   SMALL MOBILE MODAL
+========================================= */
+
+@media (max-width: 480px) {
+  .dashboard-logout-modal {
+    max-width: 360px;
+    padding: 24px;
   }
 }
