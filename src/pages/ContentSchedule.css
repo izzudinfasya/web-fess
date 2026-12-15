@@ -38,7 +38,7 @@
 .content-schedule__container {
   width: 100%;
   margin: 0 auto;
-  animation: cs-content-enter 0.35s ease both;
+  animation: cs-content-enter 0.35s ease;
 }
 
 @keyframes cs-content-enter {
@@ -46,7 +46,6 @@
     opacity: 0;
     transform: translateY(5px);
   }
-
   to {
     opacity: 1;
     transform: translateY(0);
@@ -64,7 +63,6 @@
 /* =========================================
    HEADER
 ========================================= */
-
 .cs-header {
   display: flex;
   align-items: center;
@@ -92,8 +90,6 @@
   font-size: 11px;
   line-height: 1.6;
 }
-
-/* HEADER ADD BUTTON */
 
 .cs-header__add-button {
   display: inline-flex;
@@ -139,7 +135,6 @@
 /* =========================================
    STATS
 ========================================= */
-
 .cs-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -176,7 +171,6 @@
 /* =========================================
    WORKSPACE
 ========================================= */
-
 .cs-workspace {
   display: grid;
   grid-template-columns: minmax(0, 1.65fr) minmax(280px, 0.8fr);
@@ -187,7 +181,6 @@
 /* =========================================
    CALENDAR
 ========================================= */
-
 .cs-calendar {
   min-width: 0;
   padding: 24px;
@@ -313,7 +306,6 @@
 }
 
 /* CALENDAR STATUS */
-
 .cs-calendar__indicators {
   display: flex;
   justify-content: center;
@@ -328,14 +320,10 @@
   border-radius: 50%;
 }
 
-/* PLANNED */
-
 .cs-calendar__indicators .is-planned,
 .cs-calendar__legend .is-planned {
   background: #facc15;
 }
-
-/* UPLOADED */
 
 .cs-calendar__indicators .is-posted,
 .cs-calendar__legend .is-posted {
@@ -369,7 +357,6 @@
 /* =========================================
    SELECTED DAY
 ========================================= */
-
 .cs-detail {
   min-width: 0;
   padding: 23px;
@@ -454,7 +441,6 @@
 /* =========================================
    CONTENT ITEM
 ========================================= */
-
 .cs-item {
   min-width: 0;
   padding: 14px;
@@ -591,7 +577,33 @@
 }
 
 /* =========================================
-   ADD CONTENT MODAL
+   MODAL THEME SCOPE
+========================================= */
+
+.cs-theme-scope {
+  color: var(--cs-modal-text);
+}
+
+.cs-theme-scope.dark {
+  --cs-modal-bg: #080808;
+  --cs-modal-text: #f5f5f5;
+  --cs-modal-border: #292929;
+  --cs-modal-muted: #858585;
+
+  color-scheme: dark;
+}
+
+.cs-theme-scope.light {
+  --cs-modal-bg: #ffffff;
+  --cs-modal-text: #111111;
+  --cs-modal-border: #e2e2e2;
+  --cs-modal-muted: #777777;
+
+  color-scheme: light;
+}
+
+/* =========================================
+   BODY SCROLL LOCK
 ========================================= */
 
 body.cs-modal-open {
@@ -599,42 +611,43 @@ body.cs-modal-open {
   overscroll-behavior: none;
 }
 
+/* =========================================
+   MODAL OVERLAY
+========================================= */
+
 .cs-modal-overlay {
   position: fixed;
   inset: 0;
-  z-index: 1500;
-
+  z-index: 99999;
   display: flex;
   align-items: center;
   justify-content: center;
-
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
   padding: 24px;
-
-  background: rgba(0, 0, 0, 0.78);
+  background: rgba(0, 0, 0, 0.68);
   backdrop-filter: blur(7px);
   -webkit-backdrop-filter: blur(7px);
-
   animation: cs-modal-fade 0.2s ease both;
 }
 
-.cs-modal {
-  width: min(100%, 590px);
-  max-height: min(88vh, 900px);
-  max-height: min(88dvh, 900px);
+/* =========================================
+   MODAL CONTAINER
+========================================= */
 
+.cs-modal {
+  width: min(100%, 540px);
+  max-height: 88vh;
+  max-height: 88dvh;
   overflow-y: auto;
   overscroll-behavior: contain;
-
   padding: 0;
-
-  border: 1px solid #333333;
-  border-radius: 7px;
-
-  background: #101010;
-  color: #f5f5f5;
-
-  box-shadow: 0 25px 100px rgba(0, 0, 0, 0.5);
-
+  border: 1px solid var(--cs-modal-border);
+  border-radius: 6px;
+  background: var(--cs-modal-bg);
+  color: var(--cs-modal-text);
+  box-shadow: 0 25px 90px rgba(0, 0, 0, 0.35);
   animation: cs-modal-enter 0.25s ease both;
 }
 
@@ -646,74 +659,72 @@ body.cs-modal-open {
   position: sticky;
   top: 0;
   z-index: 2;
-
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 20px;
-
   padding: 25px 27px 21px;
-  margin: 0;
-
-  border-bottom: 1px solid #292929;
-  background: #101010;
+  border-bottom: 1px solid var(--cs-modal-border);
+  background: var(--cs-modal-bg);
+  color: var(--cs-modal-text);
 }
 
 .cs-modal__header .cs-eyebrow {
-  margin-bottom: 8px;
-  color: #777777;
+  display: block;
+  margin-bottom: 9px;
+  color: var(--cs-modal-muted);
   font-size: 9px;
   font-weight: 700;
-  letter-spacing: 2px;
+  letter-spacing: 0.15em;
 }
 
 .cs-modal__header h2 {
   margin: 0;
-  color: #f5f5f5;
-  font-size: 22px;
-  font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: -0.7px;
+  color: var(--cs-modal-text);
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.8px;
 }
 
 .cs-modal__header h2 span {
-  color: #777777;
+  color: var(--cs-modal-muted);
 }
 
 .cs-modal__header p {
   margin: 7px 0 0;
-  color: #777777;
+  color: var(--cs-modal-muted);
   font-size: 11px;
-  line-height: 1.5;
+  line-height: 1.6;
 }
 
 .cs-modal__close {
-  display: flex;
+  display: grid;
+  place-items: center;
   flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-
   width: 34px;
   height: 34px;
-
-  border: 1px solid #333333;
+  border: 1px solid var(--cs-modal-border);
   border-radius: 4px;
-
   background: transparent;
-  color: #aaaaaa;
-
+  color: var(--cs-modal-muted);
   cursor: pointer;
   transition: 0.2s ease;
 }
 
-.cs-modal__close:hover {
-  border-color: #777777;
-  color: #ffffff;
+.cs-modal__close:hover:not(:disabled) {
+  border-color: var(--cs-modal-text);
+  color: var(--cs-modal-text);
+}
+
+.cs-modal__close:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .cs-modal__close svg {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
 }
 
 /* =========================================
@@ -725,52 +736,56 @@ body.cs-modal-open {
   flex-direction: column;
   gap: 11px;
   padding: 24px 27px 27px;
+  background: var(--cs-modal-bg);
+  color: var(--cs-modal-text);
 }
 
 .cs-modal__form > label {
   margin-top: 7px;
-  color: #a3a3a3;
-  font-size: 10px;
-  font-weight: 600;
+  color: var(--cs-modal-muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
 }
 
 .cs-modal__form > input {
+  display: block;
   width: 100%;
-  min-width: 0;
-  min-height: 41px;
-
+  min-height: 42px;
   padding: 10px 12px;
-
-  border: 1px solid #303030;
+  border: 1px solid var(--cs-modal-border);
   border-radius: 4px;
   outline: none;
-
-  background: #090909;
-  color: #eeeeee;
-
+  background: var(--cs-modal-bg);
+  color: var(--cs-modal-text);
+  font-family: inherit;
   font-size: 11px;
   transition: border-color 0.2s ease;
 }
 
+.cs-modal__form > input::placeholder {
+  color: var(--cs-modal-muted);
+  opacity: 0.8;
+}
+
 .cs-modal__form > input:focus {
-  border-color: #777777;
+  border-color: var(--cs-modal-muted);
   outline: none;
 }
 
-.cs-modal__form > input::placeholder {
-  color: #626262;
-  opacity: 1;
+.cs-modal__form > input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 /* =========================================
-   PLATFORM SELECTOR
+   PLATFORM OPTIONS
 ========================================= */
 
 .cs-platform-options {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-
   width: 100%;
   margin-bottom: 8px;
 }
@@ -779,35 +794,30 @@ body.cs-modal-open {
   display: flex;
   align-items: center;
   gap: 9px;
-
   min-width: 0;
   min-height: 41px;
-
   padding: 10px 12px;
-
-  border: 1px solid #303030;
+  border: 1px solid var(--cs-modal-border);
   border-radius: 4px;
-
-  background: #090909;
-  color: #aaaaaa;
-
+  background: var(--cs-modal-bg);
+  color: var(--cs-modal-muted);
+  font-family: inherit;
   font-size: 11px;
   font-weight: 600;
   text-align: left;
-
   cursor: pointer;
   transition: 0.2s ease;
 }
 
 .cs-platform-option:hover:not(:disabled) {
-  border-color: #777777;
-  color: #ffffff;
+  border-color: var(--cs-modal-text);
+  color: var(--cs-modal-text);
 }
 
 .cs-platform-option.is-active {
-  border-color: #f1f1f1;
-  background: #f1f1f1;
-  color: #080808;
+  border-color: var(--cs-modal-text);
+  background: var(--cs-modal-text);
+  color: var(--cs-modal-bg);
 }
 
 .cs-platform-option:disabled {
@@ -819,14 +829,13 @@ body.cs-modal-open {
   flex: 0 0 auto;
   width: 8px;
   height: 8px;
-
   border: 1px solid currentColor;
   border-radius: 50%;
 }
 
 .cs-platform-option.is-active .cs-platform-option__indicator {
-  border-color: #080808;
-  background: #080808;
+  border-color: var(--cs-modal-bg);
+  background: var(--cs-modal-bg);
 }
 
 /* =========================================
@@ -837,29 +846,26 @@ body.cs-modal-open {
   display: flex;
   align-items: center;
   gap: 10px;
-
   width: 100%;
-  min-height: 41px;
-
+  min-height: 42px;
   padding: 0 12px;
-
-  border: 1px solid #303030;
+  border: 1px solid var(--cs-modal-border);
   border-radius: 4px;
-
-  background: #090909;
+  background: var(--cs-modal-bg);
+  color: var(--cs-modal-text);
   transition: border-color 0.2s ease;
 }
 
 .cs-modal__field:hover,
 .cs-modal__field:focus-within {
-  border-color: #777777;
+  border-color: var(--cs-modal-muted);
 }
 
 .cs-modal__field > svg {
   flex: 0 0 auto;
   width: 15px;
   height: 15px;
-  color: #777777;
+  color: var(--cs-modal-muted);
   pointer-events: none;
 }
 
@@ -867,27 +873,18 @@ body.cs-modal-open {
   flex: 1;
   width: 100%;
   min-width: 0;
-  min-height: 41px;
-
+  min-height: 40px;
   padding: 0;
   border: 0;
   outline: none;
-
   background: transparent;
-  color: #eeeeee;
-
-  font-size: 11px;
+  color: var(--cs-modal-text);
   font-family: inherit;
+  font-size: 11px;
 }
 
 .cs-modal__field input:focus {
   outline: none;
-}
-
-.cs-modal__field input[type="date"],
-.cs-modal__field input[type="time"] {
-  color-scheme: dark;
-  cursor: pointer;
 }
 
 .cs-modal__field input:disabled {
@@ -895,8 +892,18 @@ body.cs-modal-open {
   cursor: not-allowed;
 }
 
+.cs-theme-scope.dark input[type="date"],
+.cs-theme-scope.dark input[type="time"] {
+  color-scheme: dark;
+}
+
+.cs-theme-scope.light input[type="date"],
+.cs-theme-scope.light input[type="time"] {
+  color-scheme: light;
+}
+
 /* =========================================
-   MODAL SUBMIT BUTTON
+   SAVE SCHEDULE BUTTON
 ========================================= */
 
 .cs-modal__submit {
@@ -906,27 +913,28 @@ body.cs-modal-open {
   gap: 10px;
 
   width: 100%;
-  min-height: 39px;
-
+  min-height: 41px;
   margin-top: 12px;
   padding: 0 14px;
 
-  border: 1px solid #f1f1f1;
+  border: 1px solid var(--cs-modal-text);
   border-radius: 4px;
 
-  background: #f1f1f1;
-  color: #080808;
+  background: var(--cs-modal-text) !important;
+  color: var(--cs-modal-bg) !important;
 
-  font-size: 11px;
+  font-family: inherit;
+  font-size: 10px;
   font-weight: 700;
+  letter-spacing: 0.07em;
 
   cursor: pointer;
   transition: 0.2s ease;
 }
 
 .cs-modal__submit:hover:not(:disabled) {
-  border-color: #ffffff;
-  background: #ffffff;
+  background: transparent !important;
+  color: var(--cs-modal-text) !important;
 }
 
 .cs-modal__submit:disabled {
@@ -947,7 +955,6 @@ body.cs-modal-open {
   from {
     opacity: 0;
   }
-
   to {
     opacity: 1;
   }
@@ -958,7 +965,6 @@ body.cs-modal-open {
     opacity: 0;
     transform: translateY(12px) scale(0.99);
   }
-
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -968,9 +974,8 @@ body.cs-modal-open {
 @keyframes cs-modal-sheet-enter {
   from {
     opacity: 0;
-    transform: translateY(30px);
+    transform: translateY(25px);
   }
-
   to {
     opacity: 1;
     transform: translateY(0);
@@ -981,7 +986,7 @@ body.cs-modal-open {
    MODAL RESPONSIVE
 ========================================= */
 
-@media (max-width: 760px) {
+@media (max-width: 600px) {
   .cs-modal-overlay {
     align-items: flex-end;
     padding: 0;
@@ -989,11 +994,12 @@ body.cs-modal-open {
 
   .cs-modal {
     width: 100%;
+    max-height: 92vh;
     max-height: 92dvh;
-
-    border-radius: 10px 10px 0 0;
+    border-right: 0;
     border-bottom: 0;
-
+    border-left: 0;
+    border-radius: 10px 10px 0 0;
     animation-name: cs-modal-sheet-enter;
   }
 
@@ -1001,28 +1007,43 @@ body.cs-modal-open {
     padding: 22px 20px 18px;
   }
 
+  .cs-modal__header h2 {
+    font-size: 20px;
+  }
+
   .cs-modal__form {
     padding: 20px;
   }
-
-  .cs-modal__header h2 {
-    font-size: 19px;
-  }
 }
 
-@media (max-width: 520px) {
-  .cs-platform-options {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 7px;
-  }
-
-  .cs-platform-option {
-    padding: 10px;
-    font-size: 10px;
+@media (max-width: 360px) {
+  .cs-modal__header {
+    padding-right: 16px;
+    padding-left: 16px;
   }
 
   .cs-modal__form {
-    gap: 10px;
+    padding: 17px 16px 22px;
+  }
+
+  .cs-platform-options {
+    gap: 6px;
+  }
+
+  .cs-platform-option {
+    padding: 9px;
+    font-size: 10px;
+  }
+}
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-modal-overlay,
+  .cs-modal {
+    animation: none;
   }
 }
 
@@ -1221,11 +1242,10 @@ body.cs-modal-open {
 
   .cs-modal__header {
     padding-bottom: 18px;
-    margin-bottom: 17px;
   }
 
   .cs-modal__header h2 {
-    font-size: 21px;
+    font-size: 19px;
   }
 
   .cs-loading-screen {
@@ -1295,10 +1315,6 @@ body.cs-modal-open {
 
   .cs-detail {
     padding: 13px;
-  }
-
-  .cs-modal {
-    padding: 19px 14px;
   }
 }
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 import {
   FiCalendar,
   FiCheckCircle,
@@ -71,7 +71,9 @@ const formatDeadlineDate = (dateString) => {
   });
 };
 
-const Dashboard = () => {
+const Dashboard = ({ theme }) => {
+  const themeClass = theme || "dark";
+  const { pageTitle } = useOutletContext();
   const [stats, setStats] = useState({
     total: 0,
     uploaded: 0,
@@ -254,7 +256,7 @@ const Dashboard = () => {
   // LOADING SCREEN
   if (loading) {
     return (
-      <main className="dashboard-loading">
+      <main className={`dashboard-loading theme-${themeClass}`}>
         <span className="dashboard-spinner" />
         <span>LOADING DASHBOARD</span>
       </main>
@@ -262,11 +264,17 @@ const Dashboard = () => {
   }
 
   return (
-    <div className="dashboard-overview dashboard-overview--loaded">
+    <div
+      className={`dashboard-overview dashboard-overview--loaded theme-${themeClass}`}
+    >
       {/* PAGE HEADING */}
       <section className="dashboard-welcome dashboard-animate dashboard-animate--1">
         <div>
-          <span className="dashboard-eyebrow">PERSONAL WORKSPACE</span>
+          <div className="dashboard-breadcrumb">
+            <span>WORKSPACE</span>
+            <span className="dashboard-breadcrumb__separator">/</span>
+            <strong>{pageTitle.toUpperCase()}</strong>
+          </div>
 
           <h1>
             Good to see you<span>.</span>

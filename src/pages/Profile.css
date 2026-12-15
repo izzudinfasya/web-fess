@@ -1,14 +1,46 @@
 /* =========================================
-   PROFILE PAGE
+   PROFILE PAGE - THEME
 ========================================= */
 
 .profile-page {
+  --profile-bg: #080808;
+  --profile-card: #151515;
+  --profile-input: #0b0b0b;
+  --profile-input-focus: #101010;
+  --profile-text: #f3f3f3;
+  --profile-muted: #888888;
+  --profile-label: #aaaaaa;
+  --profile-border: #292929;
+  --profile-border-strong: #353535;
+  --profile-icon-bg: #101010;
+  --profile-button-bg: #f3f3f3;
+  --profile-button-text: #080808;
+
+  box-sizing: border-box;
   width: 100%;
   min-height: 100vh;
   padding: 38px;
-  color: var(--ex-text, #f3f3f3);
-  background: #080808;
+  color: var(--profile-text);
+  background: var(--profile-bg);
   font-family: "Space Grotesk", sans-serif;
+  transition:
+    background 0.3s ease,
+    color 0.3s ease;
+}
+
+.profile-page.light {
+  --profile-bg: ##f4f4f2;
+  --profile-card: #ffffff;
+  --profile-input: #f7f7f7;
+  --profile-input-focus: #ffffff;
+  --profile-text: #111111;
+  --profile-muted: #777777;
+  --profile-label: #555555;
+  --profile-border: #e5e5e5;
+  --profile-border-strong: #d5d5d5;
+  --profile-icon-bg: #f5f5f5;
+  --profile-button-bg: #111111;
+  --profile-button-text: #ffffff;
 }
 
 .profile-page *,
@@ -34,7 +66,7 @@
 }
 
 .profile-eyebrow {
-  color: var(--ex-muted, #888);
+  color: var(--profile-muted);
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 1.5px;
@@ -48,13 +80,13 @@
 }
 
 .profile-heading h1 span {
-  color: var(--ex-muted, #888);
+  color: var(--profile-muted);
 }
 
 .profile-heading p,
 .profile-card-heading p {
   margin: 0;
-  color: var(--ex-muted, #888);
+  color: var(--profile-muted);
   font-size: 11px;
   line-height: 1.6;
 }
@@ -70,23 +102,22 @@
   gap: 9px;
   min-height: 42px;
   padding: 0 16px;
-  border: 1px solid #f3f3f3;
+  border: 1px solid var(--profile-button-bg);
   border-radius: 5px;
-  background: #f3f3f3;
-  color: #080808;
+  background: var(--profile-button-bg);
+  color: var(--profile-button-text);
   font-family: inherit;
   font-size: 11px;
   font-weight: 700;
   cursor: pointer;
   transition:
     opacity 0.2s ease,
-    transform 0.2s ease,
-    background 0.2s ease;
+    transform 0.2s ease;
 }
 
 .profile-save-button:hover:not(:disabled) {
   transform: translateY(-1px);
-  opacity: 0.88;
+  opacity: 0.85;
 }
 
 .profile-save-button:active:not(:disabled) {
@@ -114,9 +145,9 @@
   gap: 9px;
   padding: 12px 14px;
   margin-bottom: 18px;
-  border: 1px solid #303030;
+  border: 1px solid var(--profile-border);
   border-radius: 5px;
-  background: #151515;
+  background: var(--profile-card);
   font-size: 11px;
   line-height: 1.5;
 }
@@ -128,11 +159,11 @@
 }
 
 .profile-message--error {
-  color: #e47777;
+  color: #d96d6d;
 }
 
 .profile-message--success {
-  color: #62bd89;
+  color: #45a875;
 }
 
 /* =========================================
@@ -143,9 +174,9 @@
   width: 100%;
   padding: 25px;
   margin-bottom: 18px;
-  border: 1px solid #292929;
+  border: 1px solid var(--profile-border);
   border-radius: 7px;
-  background: #151515;
+  background: var(--profile-card);
 }
 
 .profile-card-heading {
@@ -162,10 +193,10 @@
   width: 36px;
   height: 36px;
   flex: 0 0 36px;
-  border: 1px solid #303030;
+  border: 1px solid var(--profile-border);
   border-radius: 5px;
-  color: #999;
-  background: #101010;
+  color: var(--profile-muted);
+  background: var(--profile-icon-bg);
 }
 
 .profile-card-icon svg {
@@ -179,12 +210,10 @@
   font-weight: 600;
 }
 
-/* CREATOR PROFILE HEADING DIVIDER */
-
 .profile-card-heading--creator {
   padding-bottom: 20px;
   margin-bottom: 22px;
-  border-bottom: 1px solid #292929;
+  border-bottom: 1px solid var(--profile-border);
 }
 
 /* =========================================
@@ -197,7 +226,7 @@
   gap: 17px;
   padding-bottom: 25px;
   margin-bottom: 22px;
-  border-bottom: 1px solid #292929;
+  border-bottom: 1px solid var(--profile-border);
 }
 
 .profile-avatar {
@@ -208,10 +237,10 @@
   height: 82px;
   flex: 0 0 82px;
   overflow: hidden;
-  border: 1px solid #353535;
+  border: 1px solid var(--profile-border-strong);
   border-radius: 50%;
-  background: #0b0b0b;
-  color: #f3f3f3;
+  background: var(--profile-input);
+  color: var(--profile-text);
   font-size: 27px;
   font-weight: 600;
 }
@@ -236,7 +265,7 @@
 }
 
 .profile-avatar-info > span {
-  color: #888;
+  color: var(--profile-muted);
   font-size: 10px;
   line-height: 1.5;
 }
@@ -250,7 +279,7 @@
   min-height: 30px;
   padding: 0;
   margin-top: 5px;
-  color: #f3f3f3;
+  color: var(--profile-text);
   font-size: 10px;
   font-weight: 600;
   cursor: pointer;
@@ -286,7 +315,7 @@
 }
 
 .profile-field label {
-  color: #aaa;
+  color: var(--profile-label);
   font-size: 10px;
   font-weight: 600;
 }
@@ -297,11 +326,11 @@
   width: 100%;
   min-height: 43px;
   padding: 11px 12px;
-  border: 1px solid #353535;
+  border: 1px solid var(--profile-border-strong);
   border-radius: 5px;
   outline: none;
-  background: #0b0b0b;
-  color: #f3f3f3;
+  background: var(--profile-input);
+  color: var(--profile-text);
   font-family: inherit;
   font-size: 11px;
   line-height: 1.5;
@@ -312,18 +341,18 @@
 
 .profile-field input:hover,
 .profile-field textarea:hover {
-  border-color: #505050;
+  border-color: var(--profile-muted);
 }
 
 .profile-field input:focus,
 .profile-field textarea:focus {
-  border-color: #777;
-  background: #101010;
+  border-color: var(--profile-muted);
+  background: var(--profile-input-focus);
 }
 
 .profile-field input::placeholder,
 .profile-field textarea::placeholder {
-  color: #777;
+  color: var(--profile-muted);
   opacity: 0.8;
 }
 
@@ -338,7 +367,7 @@
 
 .profile-social-block {
   padding: 20px 0;
-  border-top: 1px solid #292929;
+  border-top: 1px solid var(--profile-border);
 }
 
 .profile-social-block:first-of-type {
@@ -356,7 +385,7 @@
 .profile-social-heading svg {
   width: 16px;
   height: 16px;
-  color: #999;
+  color: var(--profile-muted);
   flex-shrink: 0;
 }
 
@@ -387,7 +416,7 @@
 }
 
 .profile-bottom-save > span {
-  color: #888;
+  color: var(--profile-muted);
   font-size: 10px;
   line-height: 1.5;
 }
@@ -404,7 +433,7 @@
   gap: 15px;
   width: 100%;
   min-height: calc(100vh - 76px);
-  color: #888;
+  color: var(--profile-muted);
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 1.5px;
@@ -414,8 +443,8 @@
 .profile-spinner {
   width: 30px;
   height: 30px;
-  border: 2px solid #303030;
-  border-top-color: #f3f3f3;
+  border: 2px solid var(--profile-border);
+  border-top-color: var(--profile-text);
   border-radius: 50%;
   animation: profile-spin 0.75s linear infinite;
 }

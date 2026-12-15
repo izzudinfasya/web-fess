@@ -64,19 +64,13 @@ const DashboardLayout = ({ theme }) => {
   // Mobile menu hanya terbuka pada route tempat menu dibuka.
   const mobileMenuOpen = isMobileMenuOpen && menuPath === location.pathname;
 
-  const isContentSchedule = location.pathname.includes("/content-schedule");
-  const isProfile = location.pathname.includes("/profile");
-  const isBrandCollaboration = location.pathname.startsWith(
-    "/dashboard/brand-collaboration",
+  const activeNavigation = mainNavigation.find((item) =>
+    item.end
+      ? location.pathname === item.path
+      : location.pathname.startsWith(item.path),
   );
 
-  const pageTitle = isContentSchedule
-    ? "Content Schedule"
-    : isProfile
-      ? "Profile"
-      : isBrandCollaboration
-        ? "Brand Collaboration"
-        : "Overview";
+  const pageTitle = activeNavigation?.label || "Overview";
 
   // =========================================
   // FETCH CREATOR PROFILE
@@ -313,14 +307,6 @@ const DashboardLayout = ({ theme }) => {
             >
               {mobileMenuOpen ? <FiX /> : <FiMenu />}
             </button>
-
-            {/* BREADCRUMB */}
-
-            <div className="dashboard-breadcrumb">
-              <span>WORKSPACE</span>
-              <span className="dashboard-breadcrumb__separator">/</span>
-              <strong>{pageTitle}</strong>
-            </div>
           </div>
 
           {/* USER PROFILE */}
@@ -409,7 +395,7 @@ const DashboardLayout = ({ theme }) => {
         {/* PAGE CONTENT */}
 
         <div className="dashboard-page">
-          <Outlet />
+          <Outlet context={{ pageTitle }} />
         </div>
       </main>
     </div>

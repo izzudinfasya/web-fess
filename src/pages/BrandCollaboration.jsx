@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useOutletContext } from "react-router-dom";
 import {
   FiPlus,
   FiSearch,
@@ -90,7 +91,11 @@ const getProgress = (collaboration) => {
   };
 };
 
-function BrandCollaboration() {
+function BrandCollaboration({ theme = "dark" }) {
+  const { pageTitle } = useOutletContext();
+
+  const themeClass = theme === "light" ? "light" : "dark";
+
   const [collaborations, setCollaborations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -153,7 +158,8 @@ function BrandCollaboration() {
     }
   }, [loadCollaborations]);
 
-  // Initial loading
+  // INITIAL LOADING
+
   useEffect(() => {
     let isActive = true;
 
@@ -376,7 +382,6 @@ function BrandCollaboration() {
       if (userError) throw userError;
       if (!user) throw new Error("Please sign in again.");
 
-      // Assign the next sort order to the new collaboration.
       const nextSortOrder =
         Math.max(
           0,
@@ -591,7 +596,7 @@ function BrandCollaboration() {
 
   if (loading) {
     return (
-      <main className="collaboration-loading">
+      <main className={`collaboration-loading ${themeClass}`}>
         <span className="collaboration-spinner" />
         <span>LOADING COLLABORATIONS</span>
       </main>
@@ -603,12 +608,14 @@ function BrandCollaboration() {
   // ==========================================
 
   return (
-    <main className="brand-collaboration">
+    <main className={`brand-collaboration ${themeClass}`}>
       <div className="collaboration-header collaboration-animate collaboration-animate--1">
         <div>
-          <span className="collaboration-eyebrow">
-            PERSONAL WORKSPACE / PARTNERSHIPS
-          </span>
+          <div className="collaboration-eyebrow dashboard-breadcrumb">
+            <span>WORKSPACE</span>
+            <span className="dashboard-breadcrumb__separator">/</span>
+            <strong>{pageTitle.toUpperCase()}</strong>
+          </div>
 
           <h1>
             Brand Collaboration<span>.</span>

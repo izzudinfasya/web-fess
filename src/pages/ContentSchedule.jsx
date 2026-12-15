@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
+import { useOutletContext } from "react-router-dom";
 
 import {
   FiChevronLeft,
@@ -28,10 +29,6 @@ const PLATFORMS = [
   "LinkedIn",
 ];
 
-// =========================================
-// DATE & TIME HELPERS
-// =========================================
-
 const getLocalTime = () => {
   const now = new Date();
   const hours = String(now.getHours()).padStart(2, "0");
@@ -48,12 +45,11 @@ const getDateKey = (date) => {
   return `${year}-${month}-${day}`;
 };
 
-// =========================================
-// MAIN COMPONENT
-// =========================================
-
 const ContentSchedule = ({ theme }) => {
+  const { pageTitle } = useOutletContext();
+
   const today = new Date();
+  const themeClass = theme || "dark";
 
   const [currentMonth, setCurrentMonth] = useState(
     new Date(today.getFullYear(), today.getMonth(), 1),
@@ -242,6 +238,11 @@ const ContentSchedule = ({ theme }) => {
     setShowForm(true);
   };
 
+  const closeAddModal = () => {
+    if (isSaving) return;
+    setShowForm(false);
+  };
+
   // =========================================
   // ADD CONTENT TO SUPABASE
   // =========================================
@@ -307,7 +308,6 @@ const ContentSchedule = ({ theme }) => {
         ),
       }));
 
-      // Move calendar to the scheduled month
       const scheduledDate = new Date(`${selectedDate}T00:00:00`);
 
       setCurrentMonth(
@@ -430,121 +430,125 @@ const ContentSchedule = ({ theme }) => {
 
   // =========================================
   // MODAL PORTAL
+  // IMPORTANT:
+  // Theme class is applied to the portal wrapper too.
+  // This allows theme CSS variables to reach the modal.
   // =========================================
 
   const modal = showForm
     ? createPortal(
-        <div
-          className="cs-modal-overlay"
-          onClick={(event) => {
-            if (event.target === event.currentTarget && !isSaving) {
-              setShowForm(false);
-            }
-          }}
-        >
+        <div className={`cs-theme-scope ${themeClass}`}>
           <div
-            className="cs-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="cs-modal-title"
+            className="cs-modal-overlay"
+            onClick={(event) => {
+              if (event.target === event.currentTarget && !isSaving) {
+                closeAddModal();
+              }
+            }}
           >
-            <div className="cs-modal__header">
-              <div>
-                <span className="cs-eyebrow">CONTENT PLANNER</span>
+            <div
+              className="cs-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="cs-modal-title"
+            >
+              <div className="cs-modal__header">
+                <div>
+                  <span className="cs-eyebrow">CONTENT PLANNER</span>
 
-                <h2 id="cs-modal-title">
-                  Add New Content<span>.</span>
-                </h2>
+                  <h2 id="cs-modal-title">
+                    Add New Content<span>.</span>
+                  </h2>
 
-                <p>Schedule your next upload.</p>
+                  <p>Schedule your next upload.</p>
+                </div>
+
+                <button
+                  type="button"
+                  className="cs-modal__close"
+                  onClick={closeAddModal}
+                  disabled={isSaving}
+                  aria-label="Close modal"
+                >
+                  <FiX />
+                </button>
               </div>
 
-              <button
-                type="button"
-                className="cs-modal__close"
-                onClick={() => setShowForm(false)}
-                disabled={isSaving}
-                aria-label="Close modal"
-              >
-                <FiX />
-              </button>
-            </div>
+              <form className="cs-modal__form" onSubmit={addContent}>
+                <label htmlFor="cs-title">CONTENT TITLE</label>
 
-            <form className="cs-modal__form" onSubmit={addContent}>
-              <label htmlFor="cs-title">CONTENT TITLE</label>
+                <input
+                  id="cs-title"
+                  type="text"
+                  placeholder="e.g. Mouse review - VXE"
+                  value={contentTitle}
+                  onChange={(event) => setContentTitle(event.target.value)}
+                  maxLength={100}
+                  required
+                  autoFocus
+                  disabled={isSaving}
+                />
 
-              <input
-                id="cs-title"
-                type="text"
-                placeholder="e.g. Mouse review - VXE"
-                value={contentTitle}
-                onChange={(event) => setContentTitle(event.target.value)}
-                maxLength={100}
-                required
-                autoFocus
-                disabled={isSaving}
-              />
+                <label>PLATFORM</label>
 
-              <label>PLATFORM</label>
+                <div className="cs-platform-options">
+                  {PLATFORMS.map((item) => (
+                    <button
+                      key={item}
+                      type="button"
+                      className={`cs-platform-option ${
+                        platform === item ? "is-active" : ""
+                      }`}
+                      onClick={() => setPlatform(item)}
+                      disabled={isSaving}
+                      aria-pressed={platform === item}
+                    >
+                      <span className="cs-platform-option__indicator" />
+                      {item}
+                    </button>
+                  ))}
+                </div>
 
-              <div className="cs-platform-options">
-                {PLATFORMS.map((item) => (
-                  <button
-                    key={item}
-                    type="button"
-                    className={`cs-platform-option ${
-                      platform === item ? "is-active" : ""
-                    }`}
-                    onClick={() => setPlatform(item)}
+                <label htmlFor="cs-date">SCHEDULE DATE</label>
+
+                <div className="cs-modal__field">
+                  <FiCalendar />
+
+                  <input
+                    id="cs-date"
+                    type="date"
+                    value={selectedDate}
+                    onChange={(event) => setSelectedDate(event.target.value)}
+                    required
                     disabled={isSaving}
-                    aria-pressed={platform === item}
-                  >
-                    <span className="cs-platform-option__indicator" />
-                    {item}
-                  </button>
-                ))}
-              </div>
+                  />
+                </div>
 
-              <label htmlFor="cs-date">SCHEDULE DATE</label>
+                <label htmlFor="cs-time">UPLOAD TIME</label>
 
-              <div className="cs-modal__field">
-                <FiCalendar />
+                <div className="cs-modal__field" onClick={openTimePicker}>
+                  <FiClock />
 
-                <input
-                  id="cs-date"
-                  type="date"
-                  value={selectedDate}
-                  onChange={(event) => setSelectedDate(event.target.value)}
-                  required
+                  <input
+                    id="cs-time"
+                    type="time"
+                    value={uploadTime}
+                    onChange={(event) => setUploadTime(event.target.value)}
+                    required
+                    disabled={isSaving}
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  className="cs-modal__submit"
                   disabled={isSaving}
-                />
-              </div>
-
-              <label htmlFor="cs-time">UPLOAD TIME</label>
-
-              <div className="cs-modal__field" onClick={openTimePicker}>
-                <FiClock />
-
-                <input
-                  id="cs-time"
-                  type="time"
-                  value={uploadTime}
-                  onChange={(event) => setUploadTime(event.target.value)}
-                  required
-                  disabled={isSaving}
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="cs-modal__submit"
-                disabled={isSaving}
-              >
-                {isSaving ? "SAVING..." : "SAVE SCHEDULE"}
-
-                {!isSaving && <FiCheck />}
-              </button>
-            </form>
+                >
+                  {isSaving ? "SAVING..." : "SAVE SCHEDULE"}
+                  {!isSaving && <FiCheck />}
+                </button>
+              </form>
+            </div>
           </div>
         </div>,
         document.body,
@@ -556,7 +560,7 @@ const ContentSchedule = ({ theme }) => {
   // =========================================
 
   return (
-    <main className={`content-schedule ${theme || "dark"}`}>
+    <main className={`content-schedule ${themeClass}`}>
       {isLoading ? (
         <div className="cs-loading-screen">
           <div className="cs-loading-spinner" />
@@ -564,8 +568,6 @@ const ContentSchedule = ({ theme }) => {
         </div>
       ) : (
         <div className="content-schedule__container">
-          {/* DATABASE ERROR */}
-
           {dbError && (
             <div className="cs-database-error" role="alert">
               {dbError}
@@ -576,7 +578,11 @@ const ContentSchedule = ({ theme }) => {
 
           <header className="cs-header">
             <div>
-              <span className="cs-eyebrow">PERSONAL WORKSPACE</span>
+              <div className="dashboard-breadcrumb">
+                <span>WORKSPACE</span>
+                <span className="dashboard-breadcrumb__separator">/</span>
+                <strong>{pageTitle.toUpperCase()}</strong>
+              </div>
 
               <h1>
                 Content Schedule<span>.</span>
@@ -801,8 +807,6 @@ const ContentSchedule = ({ theme }) => {
           </section>
         </div>
       )}
-
-      {/* ADD CONTENT MODAL - RENDERED OUTSIDE PAGE CONTAINER */}
 
       {modal}
     </main>

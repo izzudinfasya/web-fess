@@ -176,7 +176,11 @@ const App = () => {
           {/* PROFILE */}
           <Route path="profile" element={<Profile theme={theme} />} />
 
-          <Route path="brand-collaboration" element={<BrandCollaboration />} />
+          {/* BRAND COLLABORATION*/}
+          <Route
+            path="brand-collaboration"
+            element={<BrandCollaboration theme={theme} />}
+          />
         </Route>
 
         {/* FALLBACK */}

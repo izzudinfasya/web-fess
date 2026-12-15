@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useOutletContext } from "react-router-dom";
 import {
   FiUser,
   FiCamera,
@@ -28,7 +29,9 @@ const initialSocials = {
   },
 };
 
-const Profile = () => {
+const Profile = ({ theme }) => {
+  const themeClass = theme || "dark";
+
   const [userId, setUserId] = useState(null);
 
   const [displayName, setDisplayName] = useState("Fess");
@@ -45,6 +48,8 @@ const Profile = () => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+
+  const { pageTitle } = useOutletContext();
 
   // FETCH PROFILE
   useEffect(() => {
@@ -291,7 +296,7 @@ const Profile = () => {
   // LOADING
   if (loading) {
     return (
-      <main className="profile-page">
+      <main className={`profile-page ${themeClass}`}>
         <div className="profile-loading">
           <span className="profile-spinner" />
           <span>LOADING PROFILE</span>
@@ -302,13 +307,20 @@ const Profile = () => {
 
   return (
     <main
-      className={`profile-page ${showContent ? "profile-page--visible" : ""}`}
+      className={`profile-page ${themeClass} ${
+        showContent ? "profile-page--visible" : ""
+      }`}
     >
       <form onSubmit={handleSave}>
         {/* PAGE HEADING */}
         <section className="profile-heading">
           <div>
-            <span className="profile-eyebrow">WORKSPACE SETTINGS</span>
+            <div className="dashboard-breadcrumb">
+              <span>WORKSPACE</span>
+              <span className="dashboard-breadcrumb__separator">/</span>
+              <strong>{pageTitle.toUpperCase()}</strong>
+            </div>
+
             <h1>
               Profile<span>.</span>
             </h1>
