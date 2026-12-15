@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import AOS from "aos";
 import "aos/dist/aos.css";
+
 import {
   FiArrowLeft,
   FiArrowUpRight,
@@ -11,56 +12,134 @@ import {
   FiMaximize2,
 } from "react-icons/fi";
 
-import Footer from "../components/Footer";
-import "./ExReview.css";
-import PageTransition from "../components/PageTransition";
-import { exReviewDrops } from "../data/exReview";
 import { Link } from "react-router-dom";
-import exReviewTestimonials from "../data/exReviewTestimonials";
+
+import Footer from "../components/Footer";
+import PageTransition from "../components/PageTransition";
 import AnnouncementMarquee from "../components/AnnouncementMarquee";
 import FAQAccordion from "../components/FAQAccordion";
 
-// NEXT PRE-LOVED DROP SCHEDULE
-// Format: YYYY-MM-DDTHH:mm:ss+07:00
-// const NEXT_DROP_DATE = "2026-12-01T20:00:00+07:00";
-const NEXT_DROP_DATE = null;
+import { fetchExReviewData } from "../data/exReviewSupabase";
+
+import "./ExReview.css";
+
+// =========================================
+// COUNTDOWN HELPER
+// =========================================
+
+function getCountdown(targetDate, currentTime) {
+  if (!targetDate) return null;
+
+  const target = new Date(targetDate).getTime();
+
+  if (!Number.isFinite(target)) return null;
+
+  const distance = target - currentTime;
+
+  if (distance <= 0) {
+    return {
+      days: "00",
+      hours: "00",
+      minutes: "00",
+      seconds: "00",
+    };
+  }
+
+  return {
+    days: String(Math.floor(distance / (1000 * 60 * 60 * 24))).padStart(2, "0"),
+
+    hours: String(Math.floor((distance / (1000 * 60 * 60)) % 24)).padStart(
+      2,
+      "0",
+    ),
+
+    minutes: String(Math.floor((distance / (1000 * 60)) % 60)).padStart(2, "0"),
+
+    seconds: String(Math.floor((distance / 1000) % 60)).padStart(2, "0"),
+  };
+}
+
+// =========================================
+// PRICE FORMATTER
+// =========================================
+
+function formatRupiah(value) {
+  const numbers = String(value ?? "").replace(/\D/g, "");
+
+  if (!numbers) return "";
+
+  return `Rp${Number(numbers).toLocaleString("id-ID")}`;
+}
 
 const ExReview = ({ theme }) => {
   const [showTransition, setShowTransition] = useState(true);
   const [transitionDone, setTransitionDone] = useState(false);
+
+  // SUPABASE DATA
+  const [drops, setDrops] = useState([]);
+  const [availableTestimonials, setAvailableTestimonials] = useState([]);
+  const [nextDropDate, setNextDropDate] = useState(null);
+
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+
+  // UI STATES
   const [activeTestimonial, setActiveTestimonial] = useState(null);
   const [showSoldItems, setShowSoldItems] = useState(false);
 
-  // NEXT DROP COUNTDOWN
-  const [countdown, setCountdown] = useState(null);
+  // COUNTDOWN
+  const [currentTime, setCurrentTime] = useState(() => Date.now());
 
   const testimonialTrackRef = useRef(null);
 
-  // Pisahkan barang yang masih tersedia/booked dan yang sudah terjual.
-  const currentDrops = exReviewDrops
-    .map((drop) => ({
-      ...drop,
-      items: drop.items.filter((item) => item.status !== "SOLD OUT"),
-    }))
-    .filter((drop) => drop.items.length > 0);
+  // =========================================
+  // CAMPAIGN LOCK
+  // =========================================
 
-  const soldItems = exReviewDrops.flatMap((drop) =>
-    drop.items
-      .filter((item) => item.status === "SOLD OUT")
-      .map((item) => ({
-        ...item,
-        dropId: drop.id,
-      })),
-  );
+  const campaignTimestamp = nextDropDate
+    ? new Date(nextDropDate).getTime()
+    : null;
 
-  // Semua barang sudah terjual.
-  const allSoldOut = currentDrops.length === 0 && soldItems.length > 0;
+  const hasValidCampaignDate =
+    campaignTimestamp !== null && Number.isFinite(campaignTimestamp);
 
-  // Satu objek testimonial mewakili satu buyer/transaksi.
-  const availableTestimonials = exReviewTestimonials.filter(
-    (testimonial) =>
-      testimonial.productImage || testimonial.chatImage || testimonial.quote,
-  );
+  const isCampaignLocked =
+    hasValidCampaignDate && currentTime < campaignTimestamp;
+
+  const countdown = getCountdown(nextDropDate, currentTime);
+
+  // =========================================
+  // PRODUCT DATA
+  // =========================================
+
+  // Jangan tampilkan produk apa pun sebelum campaign dimulai.
+  const canShowProducts = !isCampaignLocked;
+
+  const currentDrops = canShowProducts
+    ? drops
+        .map((drop) => ({
+          ...drop,
+          items: (drop.items || []).filter(
+            (item) => item.status === "AVAILABLE" || item.status === "BOOKED",
+          ),
+        }))
+        .filter((drop) => drop.items.length > 0)
+    : [];
+
+  const soldItems = canShowProducts
+    ? drops.flatMap((drop) =>
+        (drop.items || [])
+          .filter((item) => item.status === "SOLD OUT")
+          .map((item) => ({
+            ...item,
+            dropId: drop.id,
+            dropTitle: drop.title,
+          })),
+      )
+    : [];
+
+  const allSoldOut =
+    canShowProducts && currentDrops.length === 0 && soldItems.length > 0;
 
   const activeIndex = availableTestimonials.findIndex(
     (testimonial) => testimonial.id === activeTestimonial,
@@ -69,75 +148,90 @@ const ExReview = ({ theme }) => {
   const activeImage =
     activeIndex >= 0 ? availableTestimonials[activeIndex] : null;
 
-  // NEXT DROP COUNTDOWN
+  // =========================================
+  // FETCH ALL SUPABASE DATA
+  // =========================================
+
   useEffect(() => {
-    if (!NEXT_DROP_DATE) return;
+    let cancelled = false;
 
-    const targetDate = new Date(NEXT_DROP_DATE).getTime();
+    const loadData = async () => {
+      try {
+        setLoading(true);
+        setLoadError(false);
 
-    if (!Number.isFinite(targetDate)) return;
+        const result = await fetchExReviewData();
 
-    const updateCountdown = () => {
-      const distance = targetDate - Date.now();
+        if (cancelled) return;
 
-      if (distance <= 0) {
-        setCountdown({
-          days: "00",
-          hours: "00",
-          minutes: "00",
-          seconds: "00",
-        });
+        // DROPS AND PRODUCTS
+        setDrops(result.drops || []);
 
-        return true;
+        // TESTIMONIALS
+        const testimonials = (result.testimonials || []).filter(
+          (item) => item.productImage || item.chatImage || item.quote,
+        );
+
+        setAvailableTestimonials(testimonials);
+
+        // NEXT DROP SCHEDULE
+        setNextDropDate(result.settings?.next_drop_at || null);
+      } catch (error) {
+        console.error("Failed to load Ex-Review data:", error);
+
+        if (!cancelled) {
+          setLoadError(true);
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
-
-      setCountdown({
-        days: String(Math.floor(distance / (1000 * 60 * 60 * 24))).padStart(
-          2,
-          "0",
-        ),
-
-        hours: String(Math.floor((distance / (1000 * 60 * 60)) % 24)).padStart(
-          2,
-          "0",
-        ),
-
-        minutes: String(Math.floor((distance / (1000 * 60)) % 60)).padStart(
-          2,
-          "0",
-        ),
-
-        seconds: String(Math.floor((distance / 1000) % 60)).padStart(2, "0"),
-      });
-
-      return false;
     };
 
-    const isExpired = updateCountdown();
+    loadData();
 
-    if (isExpired) return;
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // =========================================
+  // NEXT DROP COUNTDOWN
+  // =========================================
+
+  useEffect(() => {
+    if (!nextDropDate) return;
+
+    const targetDate = new Date(nextDropDate).getTime();
+
+    if (!Number.isFinite(targetDate)) return;
+    if (targetDate <= Date.now()) return;
 
     const timer = window.setInterval(() => {
-      const isExpired = updateCountdown();
-
-      if (isExpired) {
-        window.clearInterval(timer);
-      }
+      setCurrentTime(Date.now());
     }, 1000);
 
     return () => window.clearInterval(timer);
-  }, []);
+  }, [nextDropDate]);
 
-  // Geser slider berdasarkan lebar satu kartu testimonial.
+  // =========================================
+  // TESTIMONIAL SLIDER
+  // =========================================
+
   const scrollTestimonials = (direction) => {
     const track = testimonialTrackRef.current;
+
     if (!track) return;
 
     const firstItem = track.querySelector(".ex-review__testimonial");
+
     if (!firstItem) return;
 
     const itemWidth = firstItem.getBoundingClientRect().width;
+
     const styles = window.getComputedStyle(track);
+
     const gap = parseFloat(styles.columnGap || styles.gap) || 0;
 
     track.scrollBy({
@@ -146,12 +240,18 @@ const ExReview = ({ theme }) => {
     });
   };
 
+  // =========================================
+  // TESTIMONIAL LIGHTBOX
+  // =========================================
+
   const closeTestimonialLightbox = () => {
     setActiveTestimonial(null);
   };
 
   const showPreviousTestimonial = () => {
-    if (availableTestimonials.length < 2 || activeIndex < 0) return;
+    if (availableTestimonials.length < 2 || activeIndex < 0) {
+      return;
+    }
 
     const previousIndex =
       (activeIndex - 1 + availableTestimonials.length) %
@@ -161,14 +261,19 @@ const ExReview = ({ theme }) => {
   };
 
   const showNextTestimonial = () => {
-    if (availableTestimonials.length < 2 || activeIndex < 0) return;
+    if (availableTestimonials.length < 2 || activeIndex < 0) {
+      return;
+    }
 
     const nextIndex = (activeIndex + 1) % availableTestimonials.length;
 
     setActiveTestimonial(availableTestimonials[nextIndex].id);
   };
 
-  // Reset scroll restoration dan posisi halaman.
+  // =========================================
+  // SCROLL RESTORATION
+  // =========================================
+
   useEffect(() => {
     const previousRestoration = window.history.scrollRestoration;
 
@@ -180,7 +285,10 @@ const ExReview = ({ theme }) => {
     };
   }, []);
 
-  // Update judul tab browser.
+  // =========================================
+  // DOCUMENT TITLE
+  // =========================================
+
   useEffect(() => {
     document.title = "Ex-Review — Pre-Loved Gear";
 
@@ -189,7 +297,10 @@ const ExReview = ({ theme }) => {
     };
   }, []);
 
-  // Inisialisasi AOS setelah page transition selesai.
+  // =========================================
+  // AOS INITIALIZATION
+  // =========================================
+
   useEffect(() => {
     if (!transitionDone) return;
 
@@ -203,7 +314,10 @@ const ExReview = ({ theme }) => {
     AOS.refreshHard();
   }, [transitionDone]);
 
-  // Keyboard navigation dan scroll lock selama lightbox terbuka.
+  // =========================================
+  // LIGHTBOX KEYBOARD NAVIGATION
+  // =========================================
+
   useEffect(() => {
     if (activeTestimonial === null || !activeImage) return;
 
@@ -226,32 +340,45 @@ const ExReview = ({ theme }) => {
     };
 
     document.body.style.overflow = "hidden";
+
     document.addEventListener("keydown", handleKeyDown);
 
     return () => {
       document.body.style.overflow = previousOverflow;
+
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [activeTestimonial, activeIndex, availableTestimonials.length]);
 
-  // Komponen kartu produk untuk katalog utama dan sold items.
+  // =========================================
+  // PRODUCT CARD
+  // =========================================
+
   const renderProductCard = (item) => {
     const isAvailable = item.status === "AVAILABLE";
     const isBooked = item.status === "BOOKED";
     const isSold = item.status === "SOLD OUT";
 
+    const productImage = item.images?.[0];
+
     return (
       <article
-        key={item.slug}
+        key={item.id}
         className={`shop-card ${isSold ? "shop-card--sold" : ""}`}
       >
         <div className="shop-card__image">
-          <img
-            src={item.images[0]}
-            alt={`${item.brand} ${item.name}`}
-            loading="lazy"
-            decoding="async"
-          />
+          {productImage ? (
+            <img
+              src={productImage}
+              alt={`${item.brand} ${item.name}`}
+              loading="lazy"
+              decoding="async"
+            />
+          ) : (
+            <div className="shop-card__image-placeholder">
+              <span>IMAGE NOT AVAILABLE</span>
+            </div>
+          )}
 
           {isSold && (
             <div className="shop-card__sold-overlay">
@@ -272,12 +399,15 @@ const ExReview = ({ theme }) => {
             </div>
           )}
 
-          <span className="shop-card__number">{item.id}</span>
+          <span className="shop-card__number">
+            {item.displayId || item.itemCode || item.id}
+          </span>
         </div>
 
         <div className="shop-card__content">
           <div className="shop-card__top">
             <span className="shop-card__brand">{item.brand}</span>
+
             <span className="shop-card__type">{item.type}</span>
           </div>
 
@@ -286,7 +416,7 @@ const ExReview = ({ theme }) => {
           <div className="shop-card__footer">
             <div className="shop-card__price">
               <span>PRICE</span>
-              <strong>{item.price}</strong>
+              <strong>{formatRupiah(item.price)}</strong>
             </div>
 
             {!isSold ? (
@@ -304,6 +434,10 @@ const ExReview = ({ theme }) => {
       </article>
     );
   };
+
+  // =========================================
+  // RENDER
+  // =========================================
 
   return (
     <>
@@ -335,265 +469,364 @@ const ExReview = ({ theme }) => {
             <span className="ex-review__nav-label">PRE-LOVED / 2026</span>
           </nav>
 
-          {/* ALL SOLD OUT NOTICE */}
-          {allSoldOut && (
-            <section className="ex-review__empty">
-              <span className="ex-review__eyebrow">PRE-LOVED / CLOSED</span>
+          {/* MAIN DATA LOADING */}
+          {loading ? (
+            <div className="ex-review__data-loading">
+              <div className="ex-review__data-spinner" />
+              <span>LOADING EX-REVIEW</span>
+            </div>
+          ) : loadError ? (
+            <div className="ex-review__data-error">
+              <span>UNABLE TO LOAD DATA.</span>
 
-              <h2>
-                ALL ITEMS
-                <br />
-                SOLD OUT<span>.</span>
-              </h2>
-
-              <p>
-                Everything from this drop has found a new home. Thank you for
-                the support, and stay tuned for the next drop.
-              </p>
-
-              <div className="ex-review__next-drop">
-                <div className="ex-review__next-drop-copy">
-                  <span className="ex-review__next-drop-label">
-                    NEXT PRE-LOVED DROP
+              <button type="button" onClick={() => window.location.reload()}>
+                TRY AGAIN
+                <FiArrowUpRight />
+              </button>
+            </div>
+          ) : (
+            <>
+              {/* UPCOMING DROP / CAMPAIGN LOCK */}
+              {isCampaignLocked && (
+                <section className="ex-review__empty">
+                  <span className="ex-review__eyebrow">
+                    PRE-LOVED / UPCOMING
                   </span>
 
-                  <strong className="ex-review__next-drop-title">
+                  <h2>
+                    NEXT DROP
+                    <br />
                     COMING SOON<span>.</span>
-                  </strong>
-                </div>
+                  </h2>
 
-                {/* COUNTDOWN */}
-                <div
-                  className="ex-review__next-drop-countdown"
-                  aria-label="Next drop countdown"
-                >
-                  {[
-                    {
-                      label: "DAYS",
-                      value: countdown?.days ?? "--",
-                    },
-                    {
-                      label: "HOURS",
-                      value: countdown?.hours ?? "--",
-                    },
-                    {
-                      label: "MINS",
-                      value: countdown?.minutes ?? "--",
-                    },
-                    {
-                      label: "SECS",
-                      value: countdown?.seconds ?? "--",
-                    },
-                  ].map((unit) => (
-                    <div className="ex-review__next-drop-unit" key={unit.label}>
-                      <strong>{unit.value}</strong>
-                      <span>{unit.label}</span>
+                  <p>
+                    The next pre-loved collection is almost here. Stay tuned and
+                    get ready to find your next gear.
+                  </p>
+
+                  <div className="ex-review__next-drop">
+                    <div className="ex-review__next-drop-copy">
+                      <span className="ex-review__next-drop-label">
+                        NEXT PRE-LOVED DROP
+                      </span>
+
+                      <strong className="ex-review__next-drop-title">
+                        COMING SOON<span>.</span>
+                      </strong>
                     </div>
-                  ))}
-                </div>
-              </div>
 
-              <a
-                href="https://wa.me/6285179583850"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="ex-review__shop-count ex-review__ask-admin"
-              >
-                CONTACT ADMIN
-                <FiArrowUpRight />
-              </a>
-            </section>
-          )}
+                    <div
+                      className="ex-review__next-drop-countdown"
+                      aria-label="Next drop countdown"
+                    >
+                      {[
+                        {
+                          label: "DAYS",
+                          value: countdown?.days ?? "--",
+                        },
+                        {
+                          label: "HOURS",
+                          value: countdown?.hours ?? "--",
+                        },
+                        {
+                          label: "MINS",
+                          value: countdown?.minutes ?? "--",
+                        },
+                        {
+                          label: "SECS",
+                          value: countdown?.seconds ?? "--",
+                        },
+                      ].map((unit) => (
+                        <div
+                          className="ex-review__next-drop-unit"
+                          key={unit.label}
+                        >
+                          <strong>{unit.value}</strong>
+                          <span>{unit.label}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
 
-          {/* AVAILABLE & BOOKED ITEMS */}
-          {currentDrops.map((drop) => (
-            <section className="ex-review__shop" key={drop.id}>
-              <div className="ex-review__shop-header">
-                <div>
-                  <span className="ex-review__eyebrow">CURRENT RELEASE</span>
-                  <h2>DROP #{drop.id}</h2>
-                </div>
+                  <a
+                    href="https://wa.me/6285179583850"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="ex-review__shop-count ex-review__ask-admin"
+                  >
+                    CONTACT ADMIN
+                    <FiArrowUpRight />
+                  </a>
+                </section>
+              )}
 
-                <a
-                  href="https://wa.me/6285179583850"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="ex-review__shop-count ex-review__ask-admin"
-                >
-                  CHAT ADMIN
-                  <FiArrowUpRight />
-                </a>
-              </div>
+              {/* ALL SOLD OUT NOTICE */}
+              {!isCampaignLocked && allSoldOut && (
+                <section className="ex-review__empty">
+                  <span className="ex-review__eyebrow">PRE-LOVED / CLOSED</span>
 
-              <div className="ex-review__grid">
-                {drop.items.map((item) => renderProductCard(item))}
-              </div>
-            </section>
-          ))}
+                  <h2>
+                    ALL ITEMS
+                    <br />
+                    SOLD OUT<span>.</span>
+                  </h2>
 
-          {/* SOLD ITEMS */}
-          {soldItems.length > 0 && (
-            <section className="ex-review__sold">
-              <button
-                type="button"
-                className="ex-review__sold-toggle"
-                onClick={() => setShowSoldItems((prev) => !prev)}
-                aria-expanded={showSoldItems}
-              >
-                <span>
-                  {showSoldItems ? "HIDE SOLD ITEMS" : "VIEW SOLD ITEMS"}
-                </span>
+                  <p>
+                    Everything from this drop has found a new home. Thank you
+                    for the support, and stay tuned for the next drop.
+                  </p>
 
-                <span className="ex-review__sold-count">
-                  {String(soldItems.length).padStart(2, "0")} ITEMS
-                </span>
+                  <div className="ex-review__next-drop">
+                    <div className="ex-review__next-drop-copy">
+                      <span className="ex-review__next-drop-label">
+                        NEXT PRE-LOVED DROP
+                      </span>
 
-                {showSoldItems ? <FiX /> : <FiArrowUpRight />}
-              </button>
+                      <strong className="ex-review__next-drop-title">
+                        COMING SOON<span>.</span>
+                      </strong>
+                    </div>
 
-              {showSoldItems && (
-                <div className="ex-review__sold-content">
-                  <div className="ex-review__sold-heading">
-                    <span className="ex-review__eyebrow">
-                      NO LONGER AVAILABLE
-                    </span>
+                    <div
+                      className="ex-review__next-drop-countdown"
+                      aria-label="Next drop countdown"
+                    >
+                      {[
+                        {
+                          label: "DAYS",
+                          value: countdown?.days ?? "--",
+                        },
+                        {
+                          label: "HOURS",
+                          value: countdown?.hours ?? "--",
+                        },
+                        {
+                          label: "MINS",
+                          value: countdown?.minutes ?? "--",
+                        },
+                        {
+                          label: "SECS",
+                          value: countdown?.seconds ?? "--",
+                        },
+                      ].map((unit) => (
+                        <div
+                          className="ex-review__next-drop-unit"
+                          key={unit.label}
+                        >
+                          <strong>{unit.value}</strong>
+                          <span>{unit.label}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
 
-                    <h2>
-                      SOLD ITEMS<span>.</span>
-                    </h2>
+                  <a
+                    href="https://wa.me/6285179583850"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="ex-review__shop-count ex-review__ask-admin"
+                  >
+                    CONTACT ADMIN
+                    <FiArrowUpRight />
+                  </a>
+                </section>
+              )}
+
+              {/* AVAILABLE & BOOKED ITEMS */}
+              {currentDrops.map((drop) => (
+                <section className="ex-review__shop" key={drop.id}>
+                  <div className="ex-review__shop-header">
+                    <div>
+                      <span className="ex-review__eyebrow">
+                        CURRENT RELEASE
+                      </span>
+
+                      <h2>{drop.title}</h2>
+                    </div>
+
+                    <a
+                      href="https://wa.me/6285179583850"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ex-review__shop-count ex-review__ask-admin"
+                    >
+                      CHAT ADMIN
+                      <FiArrowUpRight />
+                    </a>
                   </div>
 
                   <div className="ex-review__grid">
-                    {soldItems.map((item) => renderProductCard(item))}
+                    {drop.items.map((item) => renderProductCard(item))}
                   </div>
-                </div>
+                </section>
+              ))}
+
+              {/* SOLD ITEMS */}
+              {soldItems.length > 0 && (
+                <section className="ex-review__sold">
+                  <button
+                    type="button"
+                    className="ex-review__sold-toggle"
+                    onClick={() => setShowSoldItems((prev) => !prev)}
+                    aria-expanded={showSoldItems}
+                  >
+                    <span>
+                      {showSoldItems ? "HIDE SOLD ITEMS" : "VIEW SOLD ITEMS"}
+                    </span>
+
+                    <span className="ex-review__sold-count">
+                      {String(soldItems.length).padStart(2, "0")} ITEMS
+                    </span>
+
+                    {showSoldItems ? <FiX /> : <FiArrowUpRight />}
+                  </button>
+
+                  {showSoldItems && (
+                    <div className="ex-review__sold-content">
+                      <div className="ex-review__sold-heading">
+                        <span className="ex-review__eyebrow">
+                          NO LONGER AVAILABLE
+                        </span>
+
+                        <h2>
+                          SOLD ITEMS<span>.</span>
+                        </h2>
+                      </div>
+
+                      <div className="ex-review__grid">
+                        {soldItems.map((item) => renderProductCard(item))}
+                      </div>
+                    </div>
+                  )}
+                </section>
               )}
-            </section>
-          )}
 
-          {/* TESTIMONIALS */}
-          <section className="ex-review__testimonials">
-            <div className="ex-review__section-top">
-              <div>
-                <span className="ex-review__eyebrow">BUYER FEEDBACK</span>
+              {/* TESTIMONIALS */}
+              <section className="ex-review__testimonials">
+                <div className="ex-review__section-top">
+                  <div>
+                    <span className="ex-review__eyebrow">BUYER FEEDBACK</span>
 
-                <h2>
-                  REAL REVIEWS<span>.</span>
-                </h2>
-              </div>
+                    <h2>
+                      REAL REVIEWS<span>.</span>
+                    </h2>
+                  </div>
 
-              <span className="ex-review__testimonial-count">
-                {String(availableTestimonials.length).padStart(2, "0")} REVIEWS
-              </span>
-            </div>
+                  <span className="ex-review__testimonial-count">
+                    {`${String(availableTestimonials.length).padStart(
+                      2,
+                      "0",
+                    )} REVIEWS`}
+                  </span>
+                </div>
 
-            {/* HORIZONTAL TESTIMONIAL SLIDER */}
-            <div className="ex-review__slider-wrapper">
-              <div
-                className="ex-review__testimonial-slider"
-                ref={testimonialTrackRef}
-              >
-                <div className="ex-review__testimonial-track">
-                  {availableTestimonials.map((testimonial) => (
-                    <button
-                      type="button"
-                      className="ex-review__testimonial is-clickable"
-                      key={testimonial.id}
-                      onClick={() => setActiveTestimonial(testimonial.id)}
-                      aria-label={`View buyer review ${testimonial.id}`}
+                {availableTestimonials.length === 0 ? (
+                  <div className="ex-review__testimonial-empty">
+                    <span>NO REVIEWS AVAILABLE YET.</span>
+                  </div>
+                ) : (
+                  <div className="ex-review__slider-wrapper">
+                    <div
+                      className="ex-review__testimonial-slider"
+                      ref={testimonialTrackRef}
                     >
-                      {/* PRODUCT PHOTO */}
-                      <div className="ex-review__review-media">
-                        {testimonial.productImage ? (
-                          <img
-                            src={testimonial.productImage}
-                            alt={
-                              testimonial.alt ||
-                              `${
-                                testimonial.productName || "Product"
-                              } received by buyer`
-                            }
-                            className="ex-review__testimonial-image"
-                            loading="lazy"
-                            decoding="async"
-                          />
-                        ) : (
-                          <div className="ex-review__review-no-image">
-                            <span>PRODUCT PHOTO</span>
-                            <span>NOT AVAILABLE</span>
-                          </div>
-                        )}
+                      <div className="ex-review__testimonial-track">
+                        {availableTestimonials.map((testimonial) => (
+                          <button
+                            type="button"
+                            className="ex-review__testimonial is-clickable"
+                            key={testimonial.id}
+                            onClick={() => setActiveTestimonial(testimonial.id)}
+                            aria-label={`View buyer review ${testimonial.id}`}
+                          >
+                            <div className="ex-review__review-media">
+                              {testimonial.productImage ? (
+                                <img
+                                  src={testimonial.productImage}
+                                  alt={
+                                    testimonial.alt ||
+                                    testimonial.productName ||
+                                    "Product received by buyer"
+                                  }
+                                  className="ex-review__testimonial-image"
+                                  loading="lazy"
+                                  decoding="async"
+                                />
+                              ) : (
+                                <div className="ex-review__review-no-image">
+                                  <span>PRODUCT PHOTO</span>
+                                  <span>NOT AVAILABLE</span>
+                                </div>
+                              )}
 
-                        <span className="ex-review__review-label">
-                          PRODUCT RECEIVED
-                        </span>
+                              <span className="ex-review__review-label">
+                                PRODUCT RECEIVED
+                              </span>
 
-                        <span
-                          className="ex-review__testimonial-zoom"
-                          aria-hidden="true"
+                              <span
+                                className="ex-review__testimonial-zoom"
+                                aria-hidden="true"
+                              >
+                                <FiMaximize2 />
+                              </span>
+                            </div>
+
+                            <div className="ex-review__review-info">
+                              <div className="ex-review__review-meta">
+                                <span>
+                                  / {String(testimonial.id).padStart(2, "0")}
+                                </span>
+
+                                <span>BUYER REVIEW</span>
+                              </div>
+
+                              {testimonial.productName && (
+                                <h3>{testimonial.productName}</h3>
+                              )}
+
+                              {testimonial.quote && <p>{testimonial.quote}</p>}
+
+                              <span className="ex-review__review-open">
+                                VIEW FULL REVIEW
+                                <FiArrowUpRight />
+                              </span>
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* SLIDER CONTROLS */}
+                    <div className="ex-review__slider-controls">
+                      <span className="ex-review__slider-hint">
+                        DRAG TO EXPLORE
+                      </span>
+
+                      <div className="ex-review__slider-arrows">
+                        <button
+                          type="button"
+                          className="ex-review__slider-arrow"
+                          onClick={() => scrollTestimonials(-1)}
+                          aria-label="Scroll to previous reviews"
                         >
-                          <FiMaximize2 />
-                        </span>
+                          <FiChevronLeft />
+                        </button>
+
+                        <button
+                          type="button"
+                          className="ex-review__slider-arrow"
+                          onClick={() => scrollTestimonials(1)}
+                          aria-label="Scroll to next reviews"
+                        >
+                          <FiChevronRight />
+                        </button>
                       </div>
-
-                      {/* BUYER QUOTE */}
-                      <div className="ex-review__review-info">
-                        <div className="ex-review__review-meta">
-                          <span>
-                            / {String(testimonial.id).padStart(2, "0")}
-                          </span>
-
-                          <span>BUYER REVIEW</span>
-                        </div>
-
-                        {testimonial.productName && (
-                          <h3 className="ex-review__review-product">
-                            {testimonial.productName}
-                          </h3>
-                        )}
-
-                        {testimonial.quote && (
-                          <blockquote className="ex-review__review-quote">
-                            “{testimonial.quote}”
-                          </blockquote>
-                        )}
-
-                        <span className="ex-review__review-open">
-                          VIEW FULL REVIEW
-                          <FiArrowUpRight />
-                        </span>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* SLIDER CONTROLS */}
-              <div className="ex-review__slider-controls">
-                <span className="ex-review__slider-hint">DRAG TO EXPLORE</span>
-
-                <div className="ex-review__slider-arrows">
-                  <button
-                    type="button"
-                    className="ex-review__slider-arrow"
-                    onClick={() => scrollTestimonials(-1)}
-                    aria-label="Scroll to previous reviews"
-                  >
-                    <FiChevronLeft />
-                  </button>
-
-                  <button
-                    type="button"
-                    className="ex-review__slider-arrow"
-                    onClick={() => scrollTestimonials(1)}
-                    aria-label="Scroll to next reviews"
-                  >
-                    <FiChevronRight />
-                  </button>
-                </div>
-              </div>
-            </div>
-          </section>
+                    </div>
+                  </div>
+                )}
+              </section>
+            </>
+          )}
 
           {/* FAQ */}
           <FAQAccordion />
@@ -660,17 +893,12 @@ const ExReview = ({ theme }) => {
               </span>
 
               <h2>
-                {activeImage.productName || "PRODUCT REVIEW"}
+                {activeImage.productName || "BUYER FEEDBACK"}
                 <span>.</span>
               </h2>
-            </div>
 
-            {/* ORIGINAL BUYER QUOTE */}
-            {activeImage.quote && (
-              <blockquote className="ex-review__detail-quote">
-                “{activeImage.quote}”
-              </blockquote>
-            )}
+              {activeImage.quote && <p>{activeImage.quote}</p>}
+            </div>
 
             {/* PRODUCT PHOTO + WHATSAPP SCREENSHOT */}
             <div className="ex-review__detail-gallery">
@@ -682,9 +910,8 @@ const ExReview = ({ theme }) => {
                     src={activeImage.productImage}
                     alt={
                       activeImage.alt ||
-                      `${
-                        activeImage.productName || "Product"
-                      } received by buyer`
+                      activeImage.productName ||
+                      "Product received by buyer"
                     }
                     className="ex-review__lightbox-image"
                     decoding="async"

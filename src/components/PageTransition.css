@@ -15,7 +15,7 @@
   color: var(--transition-text);
 
   opacity: 1;
-
+  visibility: visible;
   pointer-events: all;
 
   transition:
@@ -28,13 +28,10 @@
    LEAVING
 ========================= */
 
-.page-transition--intro-leaving {
-  opacity: 1;
-  pointer-events: all;
-}
-
+.page-transition--intro-leaving,
 .page-transition--leaving {
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
 }
 

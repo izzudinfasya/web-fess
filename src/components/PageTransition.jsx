@@ -11,6 +11,7 @@ const PageTransition = ({
   standalone = false,
 }) => {
   const [introLeaving, setIntroLeaving] = useState(false);
+  const [introDone, setIntroDone] = useState(false);
 
   const introCallback = useRef(onIntroComplete);
   const completeCallback = useRef(onComplete);
@@ -22,13 +23,15 @@ const PageTransition = ({
     completeCallback.current = onComplete;
   }, [onIntroComplete, onComplete]);
 
-  // Intro transition.
+  // Intro transition
   useEffect(() => {
     const leaveTimer = setTimeout(() => {
       setIntroLeaving(true);
     }, 1200);
 
     const completeTimer = setTimeout(() => {
+      setIntroDone(true);
+
       if (standalone) {
         completeCallback.current?.();
       } else {
@@ -42,7 +45,7 @@ const PageTransition = ({
     };
   }, [standalone]);
 
-  // Exit transition untuk login dashboard.
+  // Exit transition
   useEffect(() => {
     if (standalone || !isLeaving) return;
 
@@ -52,6 +55,10 @@ const PageTransition = ({
 
     return () => clearTimeout(completeTimer);
   }, [isLeaving, standalone]);
+
+  if (introDone && !isLeaving) {
+    return null;
+  }
 
   return (
     <div

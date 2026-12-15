@@ -1025,3 +1025,209 @@ body.mobile-menu-open {
     padding: 24px;
   }
 }
+
+/* =========================================
+   EX-REVIEW DESKTOP SUBMENU
+========================================= */
+
+.dashboard-nav-group {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+/* Parent mengikuti ukuran menu utama */
+
+.dashboard-nav-parent {
+  width: 100%;
+  min-height: 43px;
+  padding: 0 11px;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  border: 1px solid transparent;
+  border-radius: 5px;
+
+  background: transparent;
+  color: var(--dash-muted);
+
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.dashboard-nav-parent:hover {
+  background: var(--dash-hover);
+  color: var(--dash-text);
+}
+
+.dashboard-nav-parent.is-active {
+  color: var(--dash-text);
+  background: var(--dash-hover);
+  border-color: var(--dash-border);
+  font-weight: 700;
+}
+
+.dashboard-nav-parent > svg:first-child {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+
+/* Chevron */
+
+.dashboard-nav-parent .dashboard-nav-chevron {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  margin-left: auto;
+  transition: transform 0.2s ease;
+}
+
+.dashboard-nav-chevron.is-open {
+  transform: rotate(180deg);
+}
+
+/* Submenu */
+
+.dashboard-nav-submenu {
+  display: grid;
+  gap: 3px;
+
+  margin: 5px 0 8px 18px;
+  padding-left: 12px;
+
+  border-left: 1px solid var(--dash-border);
+}
+
+.dashboard-nav-submenu .dashboard-nav-item {
+  min-height: 36px;
+  padding: 0 10px;
+
+  gap: 10px;
+
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.dashboard-nav-submenu .dashboard-nav-item svg {
+  width: 14px;
+  height: 14px;
+}
+
+.dashboard-nav-submenu .dashboard-nav-item.is-active {
+  font-weight: 700;
+}
+
+/* Collapsed sidebar */
+
+.dashboard-shell.is-collapsed .dashboard-nav-submenu {
+  display: none;
+}
+
+.dashboard-shell.is-collapsed .dashboard-nav-parent {
+  justify-content: center;
+  padding: 0;
+}
+
+.dashboard-shell.is-collapsed .dashboard-nav-parent .dashboard-nav-chevron {
+  display: none;
+}
+
+/* =========================================
+   EX-REVIEW MOBILE SUBMENU
+========================================= */
+
+.dashboard-mobile-menu__group {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+/* Parent mengikuti menu mobile utama */
+
+.dashboard-mobile-menu__group > button {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+
+  width: 100%;
+  min-height: 45px;
+  padding: 0 12px;
+
+  border: 1px solid transparent;
+  border-radius: 5px;
+
+  background: transparent;
+  color: var(--dash-muted);
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.dashboard-mobile-menu__group > button:hover {
+  background: var(--dash-hover);
+  color: var(--dash-text);
+}
+
+.dashboard-mobile-menu__group > button.is-active {
+  background: var(--dash-hover);
+  color: var(--dash-text);
+  border-color: var(--dash-border);
+  font-weight: 700;
+}
+
+.dashboard-mobile-menu__group > button > svg:first-child {
+  flex-shrink: 0;
+  font-size: 17px;
+}
+
+/* Mobile chevron */
+
+.dashboard-mobile-menu__group > button .dashboard-nav-chevron {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  margin-left: auto;
+}
+
+/* Mobile submenu */
+
+.dashboard-mobile-menu__submenu {
+  display: grid;
+  gap: 3px;
+
+  margin: 5px 0 8px 18px;
+  padding-left: 12px;
+
+  border-left: 1px solid var(--dash-border);
+}
+
+.dashboard-mobile-menu__submenu .dashboard-mobile-menu__link {
+  min-height: 38px;
+  padding: 0 10px;
+
+  gap: 10px;
+
+  font-size: 11px;
+}
+
+.dashboard-mobile-menu__submenu .dashboard-mobile-menu__link svg {
+  font-size: 14px;
+}
+
+.dashboard-mobile-menu__submenu .dashboard-mobile-menu__link.is-active {
+  font-weight: 700;
+}

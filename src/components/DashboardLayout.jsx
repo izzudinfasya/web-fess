@@ -17,6 +17,9 @@ import {
   FiChevronRight,
   FiMenu,
   FiX,
+  FiPackage,
+  FiMessageSquare,
+  FiChevronDown,
 } from "react-icons/fi";
 
 import { supabase } from "../lib/supabase";
@@ -38,6 +41,20 @@ const mainNavigation = [
     label: "Content Schedule",
     path: "/dashboard/content-schedule",
     icon: FiCalendar,
+  },
+];
+
+const exReviewNavigation = [
+  {
+    label: "Products",
+    path: "/dashboard/ex-review",
+    icon: FiPackage,
+    end: true,
+  },
+  {
+    label: "Testimonials",
+    path: "/dashboard/ex-review/testimonials",
+    icon: FiMessageSquare,
   },
 ];
 
@@ -66,8 +83,14 @@ const DashboardLayout = ({ theme }) => {
   const [isMobileMenuClosing, setIsMobileMenuClosing] = useState(false);
   const closeTimerRef = useRef(null);
 
+  const [isExReviewOpen, setIsExReviewOpen] = useState(
+    location.pathname.startsWith("/dashboard/ex-review"),
+  );
+
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  const isExReviewActive = location.pathname.startsWith("/dashboard/ex-review");
 
   // =========================================
   // PAGE NAVIGATION
@@ -81,7 +104,11 @@ const DashboardLayout = ({ theme }) => {
       : location.pathname.startsWith(item.path),
   );
 
-  const pageTitle = activeNavigation?.label || "Overview";
+  const pageTitle = isExReviewActive
+    ? location.pathname.includes("/testimonials")
+      ? "Ex-Review Testimonials"
+      : "Ex-Review Products"
+    : activeNavigation?.label || "Overview";
 
   const pageSection = accountNavigation.some(
     (item) => item.path === activeNavigation?.path,
@@ -295,6 +322,45 @@ const DashboardLayout = ({ theme }) => {
 
           <nav className="dashboard-nav">
             {renderNavigation(mainNavigation)}
+
+            {/* EX-REVIEW MENU */}
+
+            <div
+              className={`dashboard-nav-group ${
+                isExReviewActive ? "is-active" : ""
+              }`}
+            >
+              <button
+                type="button"
+                className={`dashboard-nav-item dashboard-nav-parent ${
+                  isExReviewActive ? "is-active" : ""
+                }`}
+                onClick={() => {
+                  if (isCollapsed) {
+                    setIsCollapsed(false);
+                    setIsExReviewOpen(true);
+                  } else {
+                    setIsExReviewOpen((prev) => !prev);
+                  }
+                }}
+                title={isCollapsed ? "Ex-Review" : undefined}
+                aria-expanded={isExReviewOpen}
+              >
+                <FiPackage />
+                <span>Ex-Review</span>
+                <FiChevronDown
+                  className={`dashboard-nav-chevron ${
+                    isExReviewOpen ? "is-open" : ""
+                  }`}
+                />
+              </button>
+
+              {isExReviewOpen && !isCollapsed && (
+                <div className="dashboard-nav-submenu">
+                  {renderNavigation(exReviewNavigation)}
+                </div>
+              )}
+            </div>
           </nav>
         </div>
 
@@ -428,6 +494,32 @@ const DashboardLayout = ({ theme }) => {
 
                 <nav className="dashboard-mobile-menu__nav">
                   {renderMobileNavigation(mainNavigation)}
+
+                  {/* MOBILE EX-REVIEW */}
+
+                  <div className="dashboard-mobile-menu__group">
+                    <button
+                      type="button"
+                      className={`dashboard-mobile-menu__link ${
+                        isExReviewActive ? "is-active" : ""
+                      }`}
+                      onClick={() => setIsExReviewOpen((prev) => !prev)}
+                    >
+                      <FiPackage />
+                      <span>Ex-Review</span>
+                      <FiChevronDown
+                        className={`dashboard-nav-chevron ${
+                          isExReviewOpen ? "is-open" : ""
+                        }`}
+                      />
+                    </button>
+
+                    {isExReviewOpen && (
+                      <div className="dashboard-mobile-menu__submenu">
+                        {renderMobileNavigation(exReviewNavigation)}
+                      </div>
+                    )}
+                  </div>
                 </nav>
 
                 <div className="dashboard-mobile-menu__divider" />

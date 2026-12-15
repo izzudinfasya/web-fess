@@ -15,6 +15,8 @@ import Dashboard from "./pages/Dashboard";
 import ContentSchedule from "./pages/ContentSchedule";
 import Profile from "./pages/Profile";
 import BrandCollaboration from "./pages/BrandCollaboration";
+import AdminExReview from "./pages/AdminExReview";
+import AdminExReviewTestimonials from "./pages/AdminExReviewTestimonials";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 import DashboardLayout from "./components/DashboardLayout";
@@ -136,7 +138,7 @@ const App = () => {
           }
         />
 
-        {/* EX-REVIEW */}
+        {/* PUBLIC EX-REVIEW */}
         <Route
           path="/ex-review"
           element={
@@ -147,6 +149,7 @@ const App = () => {
           }
         />
 
+        {/* PUBLIC EX-REVIEW DETAIL */}
         <Route
           path="/ex-review/:slug"
           element={<ExReviewDetail theme={theme} onToggleTheme={toggleTheme} />}
@@ -176,10 +179,17 @@ const App = () => {
           {/* PROFILE */}
           <Route path="profile" element={<Profile theme={theme} />} />
 
-          {/* BRAND COLLABORATION*/}
+          {/* BRAND COLLABORATION */}
           <Route
             path="brand-collaboration"
             element={<BrandCollaboration theme={theme} />}
+          />
+
+          {/* EX-REVIEW ADMIN */}
+          <Route path="ex-review" element={<AdminExReview theme={theme} />} />
+          <Route
+            path="ex-review/testimonials"
+            element={<AdminExReviewTestimonials theme={theme} />}
           />
         </Route>
 

@@ -12,31 +12,127 @@ import {
 import Footer from "../components/Footer";
 import PageTransition from "../components/PageTransition";
 import { showToast } from "../components/toast";
-import { exReviewDrops } from "../data/exReview";
 import ThemeToggle from "../components/ThemeToggle";
 import AnnouncementMarquee from "../components/AnnouncementMarquee";
 import FAQAccordion from "../components/FAQAccordion";
+
+import { fetchExReviewData } from "../data/exReviewSupabase";
 
 import "./ExReviewDetail.css";
 
 const ExReviewDetail = ({ theme, onToggleTheme }) => {
   const { slug } = useParams();
 
-  const [transitionDone, setTransitionDone] = useState(false);
-  const [activeImage, setActiveImage] = useState(0);
-  const [isImageOpen, setIsImageOpen] = useState(false);
+  // =========================================
+  // SUPABASE DATA
+  // =========================================
 
-  const product = exReviewDrops
-    .flatMap((drop) => drop.items)
+  const [drops, setDrops] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+
+  // =========================================
+  // UI STATES
+  // =========================================
+
+  const [imageState, setImageState] = useState({
+    slug: null,
+    index: 0,
+  });
+
+  const [lightboxState, setLightboxState] = useState({
+    slug: null,
+    open: false,
+  });
+
+  const activeImage = imageState.slug === slug ? imageState.index : 0;
+
+  const isImageOpen = lightboxState.slug === slug && lightboxState.open;
+
+  // =========================================
+  // FETCH PRODUCT DATA
+  // =========================================
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadData = async () => {
+      try {
+        setLoading(true);
+        setLoadError(false);
+
+        const result = await fetchExReviewData();
+
+        if (cancelled) return;
+
+        setDrops(result.drops || []);
+      } catch (error) {
+        console.error("Failed to load Ex-Review product:", error);
+
+        if (!cancelled) {
+          setLoadError(true);
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadData();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // =========================================
+  // FIND PRODUCT BY SLUG
+  // =========================================
+
+  const product = drops
+    .flatMap((drop) => drop.items || [])
     .find((item) => item.slug === slug);
 
-  useEffect(() => {
-    window.history.scrollRestoration = "manual";
-    window.scrollTo(0, 0);
-  }, [slug]);
+  // =========================================
+  // PRODUCT IMAGES
+  // =========================================
+
+  const images = product
+    ? product.images?.length
+      ? product.images
+      : product.image
+        ? [product.image]
+        : []
+    : [];
+
+  const safeActiveImage =
+    images.length > 0 ? Math.min(activeImage, images.length - 1) : 0;
+
+  const isSold = product?.status === "SOLD OUT";
+  const isBooked = product?.status === "BOOKED";
+
+  // =========================================
+  // SCROLL RESTORATION
+  // =========================================
 
   useEffect(() => {
-    if (!transitionDone) return;
+    const previousRestoration = window.history.scrollRestoration;
+
+    window.history.scrollRestoration = "manual";
+    window.scrollTo(0, 0);
+
+    return () => {
+      window.history.scrollRestoration = previousRestoration;
+    };
+  }, [slug]);
+
+  // =========================================
+  // DOCUMENT TITLE
+  // =========================================
+
+  useEffect(() => {
+    if (loading) return;
 
     document.title = product
       ? `${product.brand} ${product.name} — Ex-Review`
@@ -45,73 +141,56 @@ const ExReviewDetail = ({ theme, onToggleTheme }) => {
     return () => {
       document.title = "fesnotyours";
     };
-  }, [transitionDone, product]);
+  }, [loading, product]);
 
-  if (!product) {
-    return (
-      <>
-        <PageTransition
-          theme={theme}
-          onComplete={() => setTransitionDone(true)}
-        />
+  // =========================================
+  // IMAGE NAVIGATION
+  // =========================================
 
-        <main className="ex-detail">
-          <div className="ex-detail__container">
-            <nav className="ex-detail__nav">
-              <Link to="/ex-review" className="ex-detail__back">
-                <FiArrowLeft />
-                <span>BACK</span>
-              </Link>
-
-              <ThemeToggle theme={theme} onToggle={onToggleTheme} />
-            </nav>
-
-            <div className="ex-detail__not-found">
-              <span>404</span>
-              <h1>ITEM NOT FOUND</h1>
-              <p>This item may have been removed from the collection.</p>
-
-              <Link to="/ex-review" className="ex-detail__return">
-                VIEW COLLECTION
-                <FiArrowUpRight />
-              </Link>
-            </div>
-
-            <Footer />
-          </div>
-        </main>
-      </>
-    );
-  }
-
-  const images = product.images?.length ? product.images : [product.image];
-
-  const isSold = product.status === "SOLD OUT";
-  const isBooked = product.status === "BOOKED";
+  const setImageIndex = (index) => {
+    setImageState({
+      slug,
+      index,
+    });
+  };
 
   const nextImage = () => {
-    setActiveImage((current) =>
-      current === images.length - 1 ? 0 : current + 1,
+    if (images.length < 2) return;
+
+    setImageIndex(
+      safeActiveImage === images.length - 1 ? 0 : safeActiveImage + 1,
     );
   };
 
   const prevImage = () => {
-    setActiveImage((current) =>
-      current === 0 ? images.length - 1 : current - 1,
+    if (images.length < 2) return;
+
+    setImageIndex(
+      safeActiveImage === 0 ? images.length - 1 : safeActiveImage - 1,
     );
   };
 
+  // =========================================
+  // LIGHTBOX
+  // =========================================
+
   const openImage = () => {
-    setIsImageOpen(true);
+    setLightboxState({
+      slug,
+      open: true,
+    });
   };
 
   const closeImage = () => {
-    setIsImageOpen(false);
+    setLightboxState({
+      slug,
+      open: false,
+    });
   };
 
-  // =========================================================
+  // =========================================
   // TOAST
-  // =========================================================
+  // =========================================
 
   const handleBookedClick = (event) => {
     if (!isBooked) return;
@@ -144,12 +223,13 @@ const ExReviewDetail = ({ theme, onToggleTheme }) => {
     }
   };
 
-  // =========================================================
+  // =========================================
   // SWIPE HANDLER
-  // =========================================================
+  // =========================================
 
   const handleTouchStart = (event) => {
     event.currentTarget.dataset.touchStartX = event.touches[0].clientX;
+
     event.currentTarget.dataset.touchStartY = event.touches[0].clientY;
   };
 
@@ -167,7 +247,6 @@ const ExReviewDetail = ({ theme, onToggleTheme }) => {
 
     const minSwipeDistance = 50;
 
-    // Horizontal swipe only
     if (
       Math.abs(diffX) > minSwipeDistance &&
       Math.abs(diffX) > Math.abs(diffY)
@@ -181,25 +260,145 @@ const ExReviewDetail = ({ theme, onToggleTheme }) => {
       return;
     }
 
-    // If it wasn't a swipe, treat it as a normal click
     if (shouldOpen && Math.abs(diffX) < 10 && Math.abs(diffY) < 10) {
       openImage();
     }
   };
 
+  // =========================================
+  // LOADING STATE
+  // =========================================
+
+  if (loading) {
+    return (
+      <>
+        <PageTransition theme={theme} />
+
+        <AnnouncementMarquee />
+
+        <main className="ex-detail">
+          <div className="ex-detail__container">
+            <nav className="ex-detail__nav">
+              <Link to="/ex-review" className="ex-detail__back">
+                <FiArrowLeft />
+                <span>BACK</span>
+              </Link>
+
+              <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+            </nav>
+
+            <div className="ex-detail__loading">
+              <div className="ex-detail__loading-spinner" />
+              <span>LOADING PRODUCT</span>
+            </div>
+
+            <Footer />
+          </div>
+        </main>
+      </>
+    );
+  }
+
+  // =========================================
+  // ERROR STATE
+  // =========================================
+
+  if (loadError) {
+    return (
+      <>
+        <PageTransition theme={theme} />
+
+        <AnnouncementMarquee />
+
+        <main className="ex-detail">
+          <div className="ex-detail__container">
+            <nav className="ex-detail__nav">
+              <Link to="/ex-review" className="ex-detail__back">
+                <FiArrowLeft />
+                <span>BACK</span>
+              </Link>
+
+              <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+            </nav>
+
+            <div className="ex-detail__not-found">
+              <span>ERROR</span>
+              <h1>UNABLE TO LOAD DATA</h1>
+              <p>Please check your connection and try again.</p>
+
+              <button
+                type="button"
+                className="ex-detail__return"
+                onClick={() => window.location.reload()}
+              >
+                TRY AGAIN
+                <FiArrowUpRight />
+              </button>
+            </div>
+
+            <Footer />
+          </div>
+        </main>
+      </>
+    );
+  }
+
+  // =========================================
+  // NOT FOUND
+  // =========================================
+
+  if (!product) {
+    return (
+      <>
+        <PageTransition theme={theme} />
+
+        <AnnouncementMarquee />
+
+        <main className="ex-detail">
+          <div className="ex-detail__container">
+            <nav className="ex-detail__nav">
+              <Link to="/ex-review" className="ex-detail__back">
+                <FiArrowLeft />
+                <span>BACK</span>
+              </Link>
+
+              <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+            </nav>
+
+            <div className="ex-detail__not-found">
+              <span>404</span>
+              <h1>ITEM NOT FOUND</h1>
+              <p>This item may have been removed from the collection.</p>
+
+              <Link to="/ex-review" className="ex-detail__return">
+                VIEW COLLECTION
+                <FiArrowUpRight />
+              </Link>
+            </div>
+
+            <Footer />
+          </div>
+        </main>
+      </>
+    );
+  }
+
+  // =========================================
+  // RENDER
+  // =========================================
+
   return (
     <>
-      <PageTransition
-        theme={theme}
-        onComplete={() => setTransitionDone(true)}
-      />
+      <PageTransition theme={theme} />
 
       <AnnouncementMarquee />
+
       <main className="ex-detail">
         <div className="ex-detail__noise" />
 
         <div className="ex-detail__container">
           {/* HEADER */}
+
           <nav className="ex-detail__nav">
             <Link to="/ex-review" className="ex-detail__back">
               <FiArrowLeft />
@@ -210,18 +409,19 @@ const ExReviewDetail = ({ theme, onToggleTheme }) => {
           </nav>
 
           {/* PRODUCT */}
+
           <section className="ex-detail__product">
             {/* IMAGE SIDE */}
+
             <div className="ex-detail__visual">
               <div
                 className="ex-detail__image"
                 onClick={(event) => {
                   if (event.target.closest("button")) return;
-
                   openImage();
                 }}
                 onTouchStart={handleTouchStart}
-                onTouchEnd={handleTouchEnd}
+                onTouchEnd={(event) => handleTouchEnd(event, true)}
                 role="button"
                 tabIndex={0}
                 onKeyDown={(event) => {
@@ -231,13 +431,19 @@ const ExReviewDetail = ({ theme, onToggleTheme }) => {
                   }
                 }}
               >
-                <img
-                  src={images[activeImage]}
-                  alt={`${product.brand} ${product.name}`}
-                />
+                {images.length > 0 ? (
+                  <img
+                    src={images[safeActiveImage]}
+                    alt={`${product.brand} ${product.name}`}
+                  />
+                ) : (
+                  <div className="ex-detail__image-placeholder">
+                    <span>IMAGE NOT AVAILABLE</span>
+                  </div>
+                )}
 
                 <div className="ex-detail__image-number">
-                  {String(activeImage + 1).padStart(2, "0")} /{" "}
+                  {String(safeActiveImage + 1).padStart(2, "0")} /{" "}
                   {String(images.length).padStart(2, "0")}
                 </div>
 
@@ -277,16 +483,19 @@ const ExReviewDetail = ({ theme, onToggleTheme }) => {
               </div>
 
               {/* THUMBNAILS */}
+
               {images.length > 1 && (
                 <div className="ex-detail__thumbs">
                   {images.map((image, index) => (
                     <button
                       type="button"
-                      key={index}
+                      key={`${image}-${index}`}
                       className={`ex-detail__thumb ${
-                        activeImage === index ? "ex-detail__thumb--active" : ""
+                        safeActiveImage === index
+                          ? "ex-detail__thumb--active"
+                          : ""
                       }`}
-                      onClick={() => setActiveImage(index)}
+                      onClick={() => setImageIndex(index)}
                     >
                       <img
                         src={image}
@@ -298,7 +507,8 @@ const ExReviewDetail = ({ theme, onToggleTheme }) => {
               )}
 
               {/* LIGHTBOX */}
-              {isImageOpen && (
+
+              {isImageOpen && images.length > 0 && (
                 <div
                   className="ex-detail__lightbox"
                   onClick={closeImage}
@@ -332,7 +542,7 @@ const ExReviewDetail = ({ theme, onToggleTheme }) => {
                   )}
 
                   <img
-                    src={images[activeImage]}
+                    src={images[safeActiveImage]}
                     alt={`${product.brand} ${product.name}`}
                     className="ex-detail__lightbox-image"
                     onClick={(event) => event.stopPropagation()}
@@ -353,7 +563,7 @@ const ExReviewDetail = ({ theme, onToggleTheme }) => {
                   )}
 
                   <div className="ex-detail__lightbox-count">
-                    {String(activeImage + 1).padStart(2, "0")} /{" "}
+                    {String(safeActiveImage + 1).padStart(2, "0")} /{" "}
                     {String(images.length).padStart(2, "0")}
                   </div>
                 </div>
@@ -361,6 +571,7 @@ const ExReviewDetail = ({ theme, onToggleTheme }) => {
             </div>
 
             {/* INFO SIDE */}
+
             <div className="ex-detail__info">
               <div className="ex-detail__heading">
                 <div className="ex-detail__eyebrow">
@@ -371,12 +582,13 @@ const ExReviewDetail = ({ theme, onToggleTheme }) => {
                   <span>{product.category}</span>
                 </div>
 
-                <span className="ex-detail__id">ITEM / {product.id}</span>
+                <span className="ex-detail__id">
+                  ITEM / {product.displayId || product.itemCode || product.id}
+                </span>
               </div>
 
               <div className="ex-detail__title">
                 <span>{product.brand}</span>
-
                 <h1>{product.name}</h1>
               </div>
 
@@ -386,20 +598,21 @@ const ExReviewDetail = ({ theme, onToggleTheme }) => {
               </div>
 
               {/* META */}
+
               <div className="ex-detail__meta">
                 <div>
                   <span>CONDITION</span>
-                  <strong>{product.condition}</strong>
+                  <strong>{product.condition || "-"}</strong>
                 </div>
 
                 <div>
                   <span>USED FOR</span>
-                  <strong>{product.usedFor}</strong>
+                  <strong>{product.usedFor || "-"}</strong>
                 </div>
 
                 <div>
                   <span>INCLUDED</span>
-                  <strong>{product.included}</strong>
+                  <strong>{product.included || "-"}</strong>
                 </div>
 
                 <div>
@@ -413,6 +626,7 @@ const ExReviewDetail = ({ theme, onToggleTheme }) => {
               </div>
 
               {/* DESCRIPTION */}
+
               <div className="ex-detail__description">
                 <span className="ex-detail__label">NOTES</span>
 
@@ -423,6 +637,7 @@ const ExReviewDetail = ({ theme, onToggleTheme }) => {
               </div>
 
               {/* REVIEW */}
+
               {product.reviewUrl && (
                 <a
                   href={product.reviewUrl}
@@ -436,6 +651,7 @@ const ExReviewDetail = ({ theme, onToggleTheme }) => {
               )}
 
               {/* CTA */}
+
               {!isSold ? (
                 <div className="ex-detail__actions">
                   <a
@@ -470,6 +686,7 @@ const ExReviewDetail = ({ theme, onToggleTheme }) => {
 
                     <span className="ex-detail__action-content">
                       <strong>BUY VIA SHOPEE</strong>
+
                       {product.shopeePrice && (
                         <small>{product.shopeePrice}</small>
                       )}

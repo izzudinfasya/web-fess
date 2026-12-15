@@ -2319,3 +2319,58 @@
     animation: none;
   }
 }
+
+/* =========================================================
+   TESTIMONIAL — LOADING & EMPTY STATE
+========================================================= */
+
+.ex-review__testimonial-loading,
+.ex-review__testimonial-empty {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.ex-review__testimonial-loading {
+  min-height: 180px;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.ex-review__testimonial-spinner {
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--ex-border);
+  border-top-color: var(--ex-text);
+  border-radius: 50%;
+  animation: ex-review-testimonial-spin 0.75s linear infinite;
+}
+
+.ex-review__testimonial-loading span,
+.ex-review__testimonial-empty span {
+  color: var(--ex-muted);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+}
+
+.ex-review__testimonial-empty {
+  min-height: 150px;
+  border: 1px solid var(--ex-border);
+  padding: 24px;
+}
+
+@keyframes ex-review-testimonial-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ex-review__testimonial-spinner {
+    animation: none;
+  }
+}

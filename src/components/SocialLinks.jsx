@@ -14,25 +14,52 @@ const iconMap = {
 
 const SocialLinks = () => {
   const [socials, setSocials] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let cancelled = false;
+
     const fetchSocials = async () => {
-      const { data, error } = await supabase
-        .from("social_links")
-        .select("id, name, url, display_value, display_label, icon_key")
-        .eq("is_active", true)
-        .order("sort_order", { ascending: true });
+      try {
+        const { data, error } = await supabase
+          .from("social_links")
+          .select("id, name, url, display_value, display_label, icon_key")
+          .eq("is_active", true)
+          .order("sort_order", { ascending: true });
 
-      if (error) {
+        if (error) {
+          console.error("Failed to load social links:", error);
+          return;
+        }
+
+        if (!cancelled) {
+          setSocials(data || []);
+        }
+      } catch (error) {
         console.error("Failed to load social links:", error);
-        return;
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
-
-      setSocials(data || []);
     };
 
     fetchSocials();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
+
+  // LOADING
+  if (loading) {
+    return (
+      <div className="social-links social-links--loading">
+        <div className="social-links__loading-spinner" />
+        <span>LOADING</span>
+      </div>
+    );
+  }
 
   return (
     <div className="social-links">
