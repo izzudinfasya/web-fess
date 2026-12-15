@@ -426,6 +426,12 @@
   margin: 0 auto;
 }
 
+/* Fallback saat halaman lazy-load (Suspense) */
+
+.dashboard-page-loading {
+  min-height: 60vh;
+}
+
 /* =========================================
    MOBILE NAVIGATION
 ========================================= */
@@ -585,6 +591,18 @@
     box-shadow: 15px 0 40px rgba(0, 0, 0, 0.2);
     animation: mobileSidebarEnter 0.25s ease;
     overscroll-behavior: contain;
+  }
+
+  /* Closing animation (menu keluar saat navigasi berjalan) */
+
+  .dashboard-mobile-menu.is-closing {
+    animation: mobileSidebarExit 0.25s ease forwards;
+    pointer-events: none;
+  }
+
+  .dashboard-mobile-menu-backdrop.is-closing {
+    animation: mobileBackdropExit 0.25s ease forwards;
+    pointer-events: none;
   }
 
   /* Menu header */
@@ -924,6 +942,16 @@ body.mobile-menu-open {
   }
 }
 
+@keyframes mobileSidebarExit {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-100%);
+  }
+}
+
 @keyframes mobileBackdropEnter {
   from {
     opacity: 0;
@@ -931,6 +959,16 @@ body.mobile-menu-open {
 
   to {
     opacity: 1;
+  }
+}
+
+@keyframes mobileBackdropExit {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
   }
 }
 
@@ -966,7 +1004,9 @@ body.mobile-menu-open {
   .dashboard-sidebar-toggle,
   .dashboard-nav-item,
   .dashboard-mobile-menu,
+  .dashboard-mobile-menu.is-closing,
   .dashboard-mobile-menu-backdrop,
+  .dashboard-mobile-menu-backdrop.is-closing,
   .dashboard-modal-overlay,
   .dashboard-logout-modal,
   .dashboard-logout-modal__actions button {

@@ -69,7 +69,6 @@
   justify-content: space-between;
   gap: 24px;
   padding-bottom: 25px;
-  border-bottom: 1px solid var(--ex-border);
 }
 
 .cs-header h1 {
@@ -1338,4 +1337,126 @@ body.cs-modal-open {
   .cs-calendar__navigation button {
     transition: none;
   }
+}
+
+/* =========================================
+   CALENDAR CARD - THEME MATCH
+========================================= */
+
+/* Default: Light Theme */
+.content-schedule {
+  --ex-card-bg: #ffffff;
+  --ex-hover-bg: #f0f0f0;
+  --ex-selected-bg: #171717;
+  --ex-selected-text: #ffffff;
+}
+
+/* Dark Theme */
+[data-theme="dark"] .content-schedule,
+.dark .content-schedule {
+  --ex-card-bg: #111111;
+  --ex-hover-bg: #191919;
+  --ex-selected-bg: #ffffff;
+  --ex-selected-text: #080808;
+}
+
+/* =========================================
+   CALENDAR CONTAINER
+========================================= */
+
+.cs-calendar {
+  background: var(--ex-card-bg);
+  color: var(--ex-text);
+  border: 1px solid var(--ex-border);
+}
+
+/* Calendar Days */
+.cs-calendar__day {
+  background: var(--ex-card-bg);
+  color: var(--ex-text);
+  border-color: var(--ex-border);
+}
+
+/* Hover */
+.cs-calendar__day:hover {
+  background: var(--ex-hover-bg);
+}
+
+/* Selected Day */
+.cs-calendar__day.is-selected {
+  background: var(--ex-selected-bg);
+  color: var(--ex-selected-text);
+  border-color: var(--ex-selected-bg);
+}
+
+/* Selected Date Number */
+.cs-calendar__day.is-selected .cs-calendar__day-number {
+  color: var(--ex-selected-text);
+}
+
+/* Today + Selected */
+.cs-calendar__day.is-selected.is-today .cs-calendar__day-number {
+  color: var(--ex-selected-text);
+  border-color: var(--ex-selected-text);
+}
+
+/* Navigation */
+.cs-calendar__navigation button {
+  background: var(--ex-card-bg);
+  color: var(--ex-text);
+  border-color: var(--ex-border);
+}
+
+.cs-calendar__navigation button:hover {
+  background: var(--ex-hover-bg);
+}
+
+/* Legend */
+.cs-calendar__legend {
+  background: var(--ex-card-bg);
+  border-color: var(--ex-border);
+}
+
+/* =========================================
+   DAILY CONTENT DETAIL - THEME MATCH
+========================================= */
+
+/* Detail Card */
+.cs-detail {
+  background: var(--ex-card-bg);
+  color: var(--ex-text);
+  border: 1px solid var(--ex-border);
+}
+
+/* Detail Header */
+.cs-detail__header {
+  background: var(--ex-card-bg);
+  border-bottom: 1px solid var(--ex-border);
+}
+
+/* Content Summary */
+.cs-detail__summary {
+  background: var(--ex-card-bg);
+  border-bottom: 1px solid var(--ex-border);
+}
+
+/* Content Items */
+.cs-detail__items {
+  background: var(--ex-card-bg);
+}
+
+/* Empty State */
+.cs-detail .cs-empty {
+  background: var(--ex-card-bg);
+  color: var(--ex-text);
+}
+
+/* Empty State Icon */
+.cs-detail .cs-empty svg {
+  color: var(--ex-muted);
+}
+
+/* Empty State Description */
+.cs-detail .cs-empty p {
+  color: var(--ex-muted);
 }

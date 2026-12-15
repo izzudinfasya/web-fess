@@ -180,16 +180,16 @@ const Dashboard = ({ theme }) => {
             .from("collaborations")
             .select(
               `
-            id,
-            product_name,
-            deadline,
-            status,
-            sow_count,
-            collaboration_deliverables (
               id,
-              is_completed
-            )
-          `,
+              product_name,
+              deadline,
+              status,
+              sow_count,
+              collaboration_deliverables (
+                id,
+                status
+              )
+            `,
             )
             .eq("user_id", user.id)
             .neq("status", "completed");
@@ -206,7 +206,7 @@ const Dashboard = ({ theme }) => {
 
         const completedVideoCount = activeCollaborations.reduce((sum, item) => {
           const completed = (item.collaboration_deliverables || []).filter(
-            (video) => video.is_completed,
+            (video) => video.status === "published",
           ).length;
 
           return sum + completed;
@@ -348,7 +348,7 @@ const Dashboard = ({ theme }) => {
           </strong>
 
           <span className="dashboard-stat-card__description">
-            Completed video deliverables
+            Published video deliverables
           </span>
         </article>
       </section>
@@ -384,7 +384,7 @@ const Dashboard = ({ theme }) => {
               const deadlineStatus = getDeadlineLabel(days);
 
               const completed = (item.collaboration_deliverables || []).filter(
-                (video) => video.is_completed,
+                (video) => video.status === "published",
               ).length;
 
               const total = item.sow_count || 0;

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 
 import logo from "../assets/logo.png";
@@ -61,17 +61,16 @@ const DashboardLayout = ({ theme }) => {
 
   const [displayName, setDisplayName] = useState("Fess");
   const [isCollapsed, setIsCollapsed] = useState(false);
+
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [menuPath, setMenuPath] = useState(location.pathname);
+  const [isMobileMenuClosing, setIsMobileMenuClosing] = useState(false);
+  const closeTimerRef = useRef(null);
 
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
-  // Mobile menu hanya terbuka pada route tempat menu dibuka.
-  const mobileMenuOpen = isMobileMenuOpen && menuPath === location.pathname;
-
   // =========================================
-  // PAGE NAVIGATION & BREADCRUMB
+  // PAGE NAVIGATION
   // =========================================
 
   const allNavigation = [...mainNavigation, ...accountNavigation];
@@ -95,13 +94,15 @@ const DashboardLayout = ({ theme }) => {
   // =========================================
 
   useEffect(() => {
+    let mounted = true;
+
     const fetchProfile = async () => {
       try {
         const {
           data: { user },
         } = await supabase.auth.getUser();
 
-        if (!user) return;
+        if (!user || !mounted) return;
 
         const { data, error } = await supabase
           .from("creator_profile")
@@ -111,7 +112,7 @@ const DashboardLayout = ({ theme }) => {
 
         if (error) throw error;
 
-        if (data?.display_name) {
+        if (mounted && data?.display_name) {
           setDisplayName(data.display_name);
         }
       } catch (error) {
@@ -120,37 +121,56 @@ const DashboardLayout = ({ theme }) => {
     };
 
     fetchProfile();
+
+    return () => {
+      mounted = false;
+    };
   }, []);
+
+  // =========================================
+  // BODY SCROLL LOCK
+  // =========================================
+
+  useEffect(() => {
+    document.body.classList.toggle("mobile-menu-open", isMobileMenuOpen);
+
+    return () => {
+      document.body.classList.remove("mobile-menu-open");
+    };
+  }, [isMobileMenuOpen]);
 
   // =========================================
   // MOBILE MENU
   // =========================================
 
-  const toggleMobileMenu = () => {
-    if (menuPath !== location.pathname) {
-      setMenuPath(location.pathname);
-      setIsMobileMenuOpen(true);
-      return;
-    }
-
-    setIsMobileMenuOpen((prev) => !prev);
+  const openMobileMenu = () => {
+    clearTimeout(closeTimerRef.current);
+    setIsMobileMenuClosing(false);
+    setIsMobileMenuOpen(true);
   };
 
   const closeMobileMenu = () => {
-    setIsMobileMenuOpen(false);
+    if (!isMobileMenuOpen || isMobileMenuClosing) return;
+
+    setIsMobileMenuClosing(true);
+
+    closeTimerRef.current = setTimeout(() => {
+      setIsMobileMenuOpen(false);
+      setIsMobileMenuClosing(false);
+    }, 250);
+  };
+
+  const toggleMobileMenu = () => {
+    if (isMobileMenuOpen && !isMobileMenuClosing) {
+      closeMobileMenu();
+    } else {
+      openMobileMenu();
+    }
   };
 
   useEffect(() => {
-    if (mobileMenuOpen) {
-      document.body.classList.add("mobile-menu-open");
-    } else {
-      document.body.classList.remove("mobile-menu-open");
-    }
-
-    return () => {
-      document.body.classList.remove("mobile-menu-open");
-    };
-  }, [mobileMenuOpen]);
+    return () => clearTimeout(closeTimerRef.current);
+  }, []);
 
   // =========================================
   // LOGOUT CONFIRMATION
@@ -340,17 +360,19 @@ const DashboardLayout = ({ theme }) => {
 
         <header className="dashboard-topbar">
           <div className="dashboard-topbar-left">
-            {/* MOBILE MENU BUTTON */}
-
             <button
               type="button"
               className="dashboard-mobile-menu-toggle"
               onClick={toggleMobileMenu}
-              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-              aria-expanded={mobileMenuOpen}
+              aria-label={
+                isMobileMenuOpen && !isMobileMenuClosing
+                  ? "Close menu"
+                  : "Open menu"
+              }
+              aria-expanded={isMobileMenuOpen && !isMobileMenuClosing}
               aria-controls="dashboard-mobile-menu"
             >
-              {mobileMenuOpen ? <FiX /> : <FiMenu />}
+              {isMobileMenuOpen && !isMobileMenuClosing ? <FiX /> : <FiMenu />}
             </button>
           </div>
 
@@ -367,18 +389,25 @@ const DashboardLayout = ({ theme }) => {
           </div>
         </header>
 
-        {/* MOBILE LEFT SIDEBAR */}
+        {/* MOBILE MENU */}
 
-        {mobileMenuOpen && (
+        {isMobileMenuOpen && (
           <>
             <button
               type="button"
-              className="dashboard-mobile-menu-backdrop"
+              className={`dashboard-mobile-menu-backdrop ${
+                isMobileMenuClosing ? "is-closing" : ""
+              }`}
               aria-label="Close menu"
               onClick={closeMobileMenu}
             />
 
-            <aside className="dashboard-mobile-menu" id="dashboard-mobile-menu">
+            <aside
+              className={`dashboard-mobile-menu ${
+                isMobileMenuClosing ? "is-closing" : ""
+              }`}
+              id="dashboard-mobile-menu"
+            >
               <div className="dashboard-mobile-menu__header">
                 <div>
                   <strong>FESS STUDIO</strong>
@@ -395,15 +424,11 @@ const DashboardLayout = ({ theme }) => {
               </div>
 
               <div className="dashboard-mobile-menu__content">
-                {/* WORKSPACE */}
-
                 <span className="dashboard-mobile-menu__label">WORKSPACE</span>
 
                 <nav className="dashboard-mobile-menu__nav">
                   {renderMobileNavigation(mainNavigation)}
                 </nav>
-
-                {/* ACCOUNT */}
 
                 <div className="dashboard-mobile-menu__divider" />
 
@@ -431,7 +456,9 @@ const DashboardLayout = ({ theme }) => {
         {/* PAGE CONTENT */}
 
         <div className="dashboard-page">
-          <Outlet context={{ pageTitle, pageSection }} />
+          <Suspense fallback={<div className="dashboard-page-loading" />}>
+            <Outlet context={{ pageTitle, pageSection }} />
+          </Suspense>
         </div>
       </main>
 
