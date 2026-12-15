@@ -3,7 +3,6 @@
 ========================================= */
 
 .brand-collaboration {
-  /* DARK THEME — DEFAULT */
   --bc-bg: #080808;
   --bc-card: #111111;
   --bc-card-hover: #191919;
@@ -23,7 +22,6 @@
   --bc-modal-bg: #101010;
   --bc-modal-border: #333333;
   --bc-modal-divider: #292929;
-  --bc-checkbox-bg: #0b0b0b;
   --bc-placeholder: #626262;
 
   --bc-primary-bg: #f1f1f1;
@@ -45,6 +43,12 @@
   --bc-danger-text: #ffb3b3;
   --bc-danger-bg: #211111;
   --bc-danger-border: #633333;
+
+  /* DELIVERABLE STATUS COLORS */
+  --bc-status-idle: #999999;
+  --bc-status-script: #8caee0;
+  --bc-status-content: #d6b66b;
+  --bc-status-published: #73c995;
 
   color-scheme: dark;
   width: 100%;
@@ -83,7 +87,6 @@
   --bc-modal-bg: #ffffff;
   --bc-modal-border: #e5e5e5;
   --bc-modal-divider: #eeeeee;
-  --bc-checkbox-bg: #ffffff;
   --bc-placeholder: #999999;
 
   --bc-primary-bg: #171717;
@@ -106,46 +109,22 @@
   --bc-danger-bg: #fff1f1;
   --bc-danger-border: #f0caca;
 
-  color-scheme: light;
-}
-
-/* =========================================
-   LOADING THEME
-========================================= */
-
-.collaboration-loading {
-  --bc-bg: #080808;
-  --bc-muted: #777777;
-  --bc-spinner-border: #303030;
-  --bc-spinner-top: #f5f5f5;
-
-  color-scheme: dark;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  min-height: calc(100vh - 76px);
-  color: var(--bc-muted);
-  background-color: var(--bc-bg);
-  font-family: "Space Grotesk", sans-serif;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 2px;
-}
-
-.collaboration-loading.light {
-  --bc-bg: #f7f7f7;
-  --bc-muted: #777777;
-  --bc-spinner-border: #dddddd;
-  --bc-spinner-top: #222222;
+  --bc-status-idle: #777777;
+  --bc-status-script: #527bb5;
+  --bc-status-content: #98731f;
+  --bc-status-published: #28734a;
 
   color-scheme: light;
 }
 
 /* =========================================
-   FORM CONTROL THEME
+   GLOBAL
 ========================================= */
+
+.brand-collaboration *,
+.collaboration-loading * {
+  box-sizing: border-box;
+}
 
 .brand-collaboration input,
 .brand-collaboration select,
@@ -167,37 +146,8 @@
 }
 
 .brand-collaboration select option {
-  background-color: var(--bc-modal-bg);
+  background: var(--bc-modal-bg);
   color: var(--bc-text);
-}
-
-.brand-collaboration input:focus-visible,
-.brand-collaboration select:focus-visible,
-.brand-collaboration textarea:focus-visible,
-.brand-collaboration button:focus-visible {
-  outline-color: var(--bc-muted);
-}
-
-/* =========================================
-   GLOBAL
-========================================= */
-
-.brand-collaboration *,
-.collaboration-loading * {
-  box-sizing: border-box;
-}
-
-.brand-collaboration button,
-.brand-collaboration input,
-.brand-collaboration select,
-.brand-collaboration textarea {
-  font: inherit;
-}
-
-.brand-collaboration input,
-.brand-collaboration select,
-.brand-collaboration textarea {
-  color-scheme: inherit;
 }
 
 .brand-collaboration button {
@@ -207,6 +157,13 @@
 .brand-collaboration button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+}
+
+.brand-collaboration button:focus-visible,
+.brand-collaboration input:focus-visible,
+.brand-collaboration select:focus-visible,
+.brand-collaboration textarea:focus-visible {
+  outline-color: var(--bc-muted);
 }
 
 /* =========================================
@@ -351,6 +308,7 @@
   border-radius: 5px;
   background: var(--bc-primary-bg);
   color: var(--bc-primary-text);
+  font-size: 11px;
   font-weight: 700;
   transition:
     background 0.2s ease,
@@ -360,7 +318,7 @@
 }
 
 .collaboration-add-button span {
-  font-size: 10px !important;
+  font-size: 10px;
   line-height: 1;
   font-weight: 600;
 }
@@ -403,7 +361,7 @@
   border-radius: 3px;
   background: transparent;
   color: inherit;
-  font-size: 11px;
+  font-size: 10px;
 }
 
 /* =========================================
@@ -538,8 +496,6 @@
   margin-bottom: 15px;
 }
 
-/* SEARCH */
-
 .collaboration-search {
   display: flex;
   align-items: center;
@@ -594,8 +550,6 @@
   color: var(--bc-muted);
 }
 
-/* RIGHT CONTROLS */
-
 .collaboration-toolbar-controls {
   display: flex;
   align-items: center;
@@ -603,8 +557,6 @@
   gap: 9px;
   margin-left: auto;
 }
-
-/* FILTERS */
 
 .collaboration-filters {
   display: flex;
@@ -642,8 +594,6 @@
   background: var(--bc-modal-bg);
   color: var(--bc-text);
 }
-
-/* SORT */
 
 .collaboration-sort {
   flex: 0 0 auto;
@@ -810,8 +760,6 @@
   background: var(--bc-muted);
 }
 
-/* NOT STARTED — RED */
-
 .collaboration-status--not_started {
   color: #d99a9a;
 }
@@ -824,8 +772,6 @@
   color: #a83232;
 }
 
-/* IN PROGRESS — YELLOW */
-
 .collaboration-status--in_progress {
   color: #b89b42;
 }
@@ -837,8 +783,6 @@
 .brand-collaboration.light .collaboration-status--in_progress {
   color: #856300;
 }
-
-/* COMPLETED — GREEN */
 
 .collaboration-status--completed {
   color: #73a889;
@@ -926,7 +870,7 @@
   border-radius: 4px;
   background: var(--bc-primary-bg);
   color: var(--bc-primary-text);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
 }
 
@@ -962,11 +906,6 @@ body.collaboration-modal-open {
   -webkit-backdrop-filter: blur(7px);
   animation: collaboration-backdrop-enter 0.2s ease both;
 }
-
-/*
-  Modal harus tetap berada di dalam
-  .brand-collaboration agar mewarisi theme variables.
-*/
 
 .collaboration-modal {
   width: min(100%, 590px);
@@ -1044,6 +983,10 @@ body.collaboration-modal-open {
 .collaboration-modal form {
   padding: 24px 27px 27px;
 }
+
+/* =========================================
+   FORM
+========================================= */
 
 .collaboration-form-grid {
   display: grid;
@@ -1132,6 +1075,10 @@ body.collaboration-modal-open {
   line-height: 1.5;
 }
 
+/* =========================================
+   MODAL ACTIONS
+========================================= */
+
 .collaboration-modal-actions {
   display: flex;
   align-items: center;
@@ -1151,7 +1098,7 @@ body.collaboration-modal-open {
   padding: 0 14px;
   border: 1px solid transparent;
   border-radius: 4px;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
   transition: 0.2s ease;
 }
@@ -1241,6 +1188,10 @@ body.collaboration-modal-open {
   height: 5px;
 }
 
+/* =========================================
+   DETAIL SECTION
+========================================= */
+
 .collaboration-detail-section {
   margin-top: 26px;
 }
@@ -1278,7 +1229,7 @@ body.collaboration-modal-open {
 }
 
 /* =========================================
-   COMPACT CONTENT CHECKLIST
+   CONTENT CHECKLIST PROGRESS
 ========================================= */
 
 .collaboration-checklist-progress {
@@ -1315,6 +1266,10 @@ body.collaboration-modal-open {
   transition: width 0.3s ease;
 }
 
+/* =========================================
+   CONTENT CHECKLIST ITEMS
+========================================= */
+
 .collaboration-compact-list {
   display: flex;
   flex-direction: column;
@@ -1333,66 +1288,17 @@ body.collaboration-modal-open {
 .collaboration-compact-row {
   display: flex;
   align-items: center;
-  gap: 13px;
-  min-height: 54px;
+  justify-content: space-between;
+  gap: 15px;
+  min-height: 65px;
   padding: 12px 5px;
-}
-
-.collaboration-video-checkbox {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-
-.collaboration-video-checkbox input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.collaboration-custom-checkbox {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 19px;
-  height: 19px;
-  border: 1px solid var(--bc-muted);
-  border-radius: 3px;
-  background: var(--bc-checkbox-bg);
-  color: transparent;
-  transition:
-    background 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease;
-}
-
-.collaboration-custom-checkbox svg {
-  font-size: 12px;
-  stroke-width: 3;
-}
-
-.collaboration-video-checkbox input:checked + .collaboration-custom-checkbox {
-  border-color: var(--bc-primary-border);
-  background: var(--bc-primary-bg);
-  color: var(--bc-primary-text);
-}
-
-.collaboration-video-checkbox
-  input:focus-visible
-  + .collaboration-custom-checkbox {
-  outline: 2px solid var(--bc-muted);
-  outline-offset: 3px;
 }
 
 .collaboration-compact-title {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
   min-width: 0;
 }
 
@@ -1400,7 +1306,6 @@ body.collaboration-modal-open {
   color: var(--bc-heading);
   font-size: 12px;
   font-weight: 600;
-  transition: color 0.2s ease;
 }
 
 .collaboration-compact-title small {
@@ -1408,12 +1313,93 @@ body.collaboration-modal-open {
   font-size: 10px;
 }
 
-.collaboration-compact-item.is-completed .collaboration-compact-title strong {
-  color: var(--bc-muted);
+/* =========================================
+   DELIVERABLE STATUS SELECT
+========================================= */
+
+.collaboration-deliverable-status {
+  flex: 0 0 auto;
+  width: 145px;
+  min-width: 130px;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--bc-border);
+  border-radius: 4px;
+  outline: none;
+  background: var(--bc-input-bg);
+  color: var(--bc-subtle);
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    color 0.2s ease;
 }
 
-.collaboration-compact-item.is-completed .collaboration-compact-title small {
-  color: var(--bc-success);
+.collaboration-deliverable-status:hover {
+  border-color: var(--bc-muted);
+}
+
+.collaboration-deliverable-status:focus {
+  border-color: var(--bc-muted);
+}
+
+.collaboration-deliverable-status option {
+  background: var(--bc-modal-bg);
+  color: var(--bc-text);
+}
+
+/* NOT STARTED */
+
+.collaboration-deliverable-status--not_started {
+  border-color: var(--bc-border);
+  color: var(--bc-status-idle);
+}
+
+/* SCRIPT READY */
+
+.collaboration-deliverable-status--script_ready {
+  border-color: rgba(120, 158, 210, 0.35);
+  background: rgba(80, 120, 180, 0.08);
+  color: var(--bc-status-script);
+}
+
+/* CONTENT READY */
+
+.collaboration-deliverable-status--content_ready {
+  border-color: rgba(210, 175, 90, 0.35);
+  background: rgba(210, 175, 90, 0.08);
+  color: var(--bc-status-content);
+}
+
+/* PUBLISHED */
+
+.collaboration-deliverable-status--published {
+  border-color: var(--bc-success-border);
+  background: var(--bc-success-bg);
+  color: var(--bc-status-published);
+}
+
+/* =========================================
+   CHECKLIST ITEM STATUS INDICATORS
+========================================= */
+
+.collaboration-compact-item--not_started .collaboration-compact-title small {
+  color: var(--bc-status-idle);
+}
+
+.collaboration-compact-item--script_ready .collaboration-compact-title small {
+  color: var(--bc-status-script);
+}
+
+.collaboration-compact-item--content_ready .collaboration-compact-title small {
+  color: var(--bc-status-content);
+}
+
+.collaboration-compact-item--published .collaboration-compact-title small {
+  color: var(--bc-status-published);
 }
 
 /* =========================================
@@ -1640,9 +1626,9 @@ body.collaboration-modal-open {
   }
 
   .collaboration-compact-row {
-    min-height: 52px;
-    gap: 10px;
-    padding: 11px 3px;
+    min-height: 58px;
+    gap: 8px;
+    padding: 10px 3px;
   }
 
   .collaboration-compact-title strong {
@@ -1650,6 +1636,14 @@ body.collaboration-modal-open {
   }
 
   .collaboration-compact-title small {
+    font-size: 9px;
+  }
+
+  .collaboration-deliverable-status {
+    width: 125px;
+    min-width: 115px;
+    min-height: 32px;
+    padding: 0 7px;
     font-size: 9px;
   }
 

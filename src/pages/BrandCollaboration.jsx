@@ -30,6 +30,13 @@ const STATUS_OPTIONS = [
   { value: "completed", label: "Completed" },
 ];
 
+const DELIVERABLE_STATUS_OPTIONS = [
+  { value: "not_started", label: "Not Started" },
+  { value: "script_ready", label: "Script Ready" },
+  { value: "content_ready", label: "Content Ready" },
+  { value: "published", label: "Published" },
+];
+
 const SORT_OPTIONS = [
   { value: "newest", label: "Newest First" },
   { value: "oldest", label: "Oldest First" },
@@ -67,6 +74,13 @@ const getStatusLabel = (status) => {
   return labels[status] || "Not Started";
 };
 
+const getDeliverableStatusLabel = (status) => {
+  return (
+    DELIVERABLE_STATUS_OPTIONS.find((item) => item.value === status)?.label ||
+    "Not Started"
+  );
+};
+
 const formatDate = (date) => {
   if (!date) return "No deadline";
 
@@ -77,17 +91,49 @@ const formatDate = (date) => {
   });
 };
 
+// ==========================================
+// AUTOMATIC COLLABORATION STATUS
+// ==========================================
+
+const getCollaborationStatus = (deliverables = []) => {
+  if (deliverables.length === 0) return "not_started";
+
+  const publishedCount = deliverables.filter(
+    (item) => item.status === "published",
+  ).length;
+
+  const startedCount = deliverables.filter(
+    (item) => item.status && item.status !== "not_started",
+  ).length;
+
+  if (publishedCount === deliverables.length) {
+    return "completed";
+  }
+
+  if (startedCount > 0) {
+    return "in_progress";
+  }
+
+  return "not_started";
+};
+
+// ==========================================
+// PROGRESS
+// ==========================================
+
 const getProgress = (collaboration) => {
   const deliverables = collaboration.collaboration_deliverables || [];
-  const completed = deliverables.filter((item) => item.is_completed).length;
+
+  const completed = deliverables.filter(
+    (item) => item.status === "published",
+  ).length;
+
+  const total = Number(collaboration.sow_count) || 0;
 
   return {
     completed,
-    total: collaboration.sow_count || 0,
-    percentage:
-      collaboration.sow_count > 0
-        ? Math.min((completed / collaboration.sow_count) * 100, 100)
-        : 0,
+    total,
+    percentage: total ? Math.min((completed / total) * 100, 100) : 0,
   };
 };
 
@@ -132,7 +178,7 @@ function BrandCollaboration({ theme = "dark" }) {
         *,
         collaboration_deliverables (
           id,
-          is_completed
+          status
         )
       `,
       )
@@ -158,7 +204,9 @@ function BrandCollaboration({ theme = "dark" }) {
     }
   }, [loadCollaborations]);
 
+  // ==========================================
   // INITIAL LOADING
+  // ==========================================
 
   useEffect(() => {
     let isActive = true;
@@ -205,11 +253,22 @@ function BrandCollaboration({ theme = "dark" }) {
   }, [showAddModal, showDetailModal]);
 
   // ==========================================
+  // COLLABORATIONS WITH AUTOMATIC STATUS
+  // ==========================================
+
+  const collaborationsWithStatus = useMemo(() => {
+    return collaborations.map((item) => ({
+      ...item,
+      status: getCollaborationStatus(item.collaboration_deliverables || []),
+    }));
+  }, [collaborations]);
+
+  // ==========================================
   // FILTER COLLABORATIONS
   // ==========================================
 
   const filteredCollaborations = useMemo(() => {
-    return collaborations.filter((item) => {
+    return collaborationsWithStatus.filter((item) => {
       const keyword = search.trim().toLowerCase();
 
       const matchesSearch =
@@ -223,7 +282,7 @@ function BrandCollaboration({ theme = "dark" }) {
 
       return matchesSearch && matchesType && matchesStatus;
     });
-  }, [collaborations, search, typeFilter, statusFilter]);
+  }, [collaborationsWithStatus, search, typeFilter, statusFilter]);
 
   // ==========================================
   // SORT COLLABORATIONS
@@ -293,28 +352,27 @@ function BrandCollaboration({ theme = "dark" }) {
   // ==========================================
 
   const stats = useMemo(() => {
-    const total = collaborations.length;
+    const total = collaborationsWithStatus.length;
 
-    const completed = collaborations.filter(
+    const completed = collaborationsWithStatus.filter(
       (item) => item.status === "completed",
     ).length;
 
-    const inProgress = collaborations.filter(
+    const inProgress = collaborationsWithStatus.filter(
       (item) => item.status === "in_progress",
     ).length;
 
-    const notStarted = collaborations.filter(
+    const notStarted = collaborationsWithStatus.filter(
       (item) => item.status === "not_started",
     ).length;
 
-    const totalVideos = collaborations.reduce(
+    const totalVideos = collaborationsWithStatus.reduce(
       (sum, item) => sum + (Number(item.sow_count) || 0),
       0,
     );
 
-    const completedVideos = collaborations.reduce((sum, item) => {
-      const progress = getProgress(item);
-      return sum + progress.completed;
+    const completedVideos = collaborationsWithStatus.reduce((sum, item) => {
+      return sum + getProgress(item).completed;
     }, 0);
 
     return {
@@ -325,7 +383,7 @@ function BrandCollaboration({ theme = "dark" }) {
       totalVideos,
       completedVideos,
     };
-  }, [collaborations]);
+  }, [collaborationsWithStatus]);
 
   // ==========================================
   // FORM HANDLERS
@@ -408,7 +466,7 @@ function BrandCollaboration({ theme = "dark" }) {
       const videoRows = Array.from({ length: sowCount }, (_, index) => ({
         collaboration_id: collaboration.id,
         video_number: index + 1,
-        is_completed: false,
+        status: "not_started",
       }));
 
       const { error: deliverableError } = await supabase
@@ -499,6 +557,7 @@ function BrandCollaboration({ theme = "dark" }) {
     setDetailSuccess("");
 
     try {
+      // Save collaboration information
       const { error: parentError } = await supabase
         .from("collaborations")
         .update({
@@ -511,11 +570,12 @@ function BrandCollaboration({ theme = "dark" }) {
 
       if (parentError) throw parentError;
 
+      // Save individual deliverables
       for (const item of deliverables) {
         const { error: deliverableError } = await supabase
           .from("collaboration_deliverables")
           .update({
-            is_completed: item.is_completed,
+            status: item.status,
             deadline: item.deadline || null,
             post_url: item.post_url?.trim() || null,
             notes: item.notes?.trim() || null,
@@ -525,6 +585,18 @@ function BrandCollaboration({ theme = "dark" }) {
 
         if (deliverableError) throw deliverableError;
       }
+
+      // Calculate and save overall collaboration status
+      const collaborationStatus = getCollaborationStatus(deliverables);
+
+      const { error: statusError } = await supabase
+        .from("collaborations")
+        .update({
+          status: collaborationStatus,
+        })
+        .eq("id", selectedCollaboration.id);
+
+      if (statusError) throw statusError;
 
       setDetailSuccess("Collaboration updated successfully.");
 
@@ -579,9 +651,11 @@ function BrandCollaboration({ theme = "dark" }) {
   // ==========================================
 
   const detailProgress = useMemo(() => {
-    const completed = deliverables.filter((item) => item.is_completed).length;
+    const completed = deliverables.filter(
+      (item) => item.status === "published",
+    ).length;
 
-    const total = selectedCollaboration?.sow_count || 0;
+    const total = Number(selectedCollaboration?.sow_count) || 0;
 
     return {
       completed,
@@ -684,7 +758,7 @@ function BrandCollaboration({ theme = "dark" }) {
           </div>
 
           <strong>{stats.totalVideos}</strong>
-          <small>{stats.completedVideos} videos completed</small>
+          <small>{stats.completedVideos} videos published</small>
         </article>
       </section>
 
@@ -926,9 +1000,7 @@ function BrandCollaboration({ theme = "dark" }) {
         </div>
       </section>
 
-      {/* ========================================
-          ADD COLLABORATION MODAL
-      ======================================== */}
+      {/* ADD COLLABORATION MODAL */}
 
       {showAddModal && (
         <div
@@ -1070,9 +1142,7 @@ function BrandCollaboration({ theme = "dark" }) {
         </div>
       )}
 
-      {/* ========================================
-          COLLABORATION DETAIL MODAL
-      ======================================== */}
+      {/* COLLABORATION DETAIL MODAL */}
 
       {showDetailModal && selectedCollaboration && (
         <div
@@ -1234,7 +1304,7 @@ function BrandCollaboration({ theme = "dark" }) {
 
                   {(() => {
                     const completedCount = deliverables.filter(
-                      (item) => item.is_completed,
+                      (item) => item.status === "published",
                     ).length;
 
                     const progress = deliverables.length
@@ -1247,8 +1317,9 @@ function BrandCollaboration({ theme = "dark" }) {
                           <div className="collaboration-checklist-progress-info">
                             <span>
                               {completedCount} of {deliverables.length}{" "}
-                              completed
+                              published
                             </span>
+
                             <strong>{progress}%</strong>
                           </div>
 
@@ -1263,38 +1334,41 @@ function BrandCollaboration({ theme = "dark" }) {
                         <div className="collaboration-compact-list">
                           {deliverables.map((item) => (
                             <article
-                              className={`collaboration-compact-item ${
-                                item.is_completed ? "is-completed" : ""
-                              }`}
+                              className={`collaboration-compact-item collaboration-compact-item--${item.status || "not_started"}`}
                               key={item.id}
                             >
                               <div className="collaboration-compact-row">
-                                <label className="collaboration-video-checkbox">
-                                  <input
-                                    type="checkbox"
-                                    checked={item.is_completed}
-                                    onChange={(event) =>
-                                      updateDeliverable(
-                                        item.id,
-                                        "is_completed",
-                                        event.target.checked,
-                                      )
-                                    }
-                                  />
-
-                                  <span className="collaboration-custom-checkbox">
-                                    <FiCheck />
-                                  </span>
-                                </label>
-
                                 <div className="collaboration-compact-title">
                                   <strong>Video {item.video_number}</strong>
+
                                   <small>
-                                    {item.is_completed
-                                      ? "Completed"
-                                      : "Pending"}
+                                    {getDeliverableStatusLabel(
+                                      item.status || "not_started",
+                                    )}
                                   </small>
                                 </div>
+
+                                <select
+                                  className={`collaboration-deliverable-status collaboration-deliverable-status--${item.status || "not_started"}`}
+                                  value={item.status || "not_started"}
+                                  onChange={(event) =>
+                                    updateDeliverable(
+                                      item.id,
+                                      "status",
+                                      event.target.value,
+                                    )
+                                  }
+                                  aria-label={`Status Video ${item.video_number}`}
+                                >
+                                  {DELIVERABLE_STATUS_OPTIONS.map((option) => (
+                                    <option
+                                      key={option.value}
+                                      value={option.value}
+                                    >
+                                      {option.label}
+                                    </option>
+                                  ))}
+                                </select>
                               </div>
                             </article>
                           ))}
