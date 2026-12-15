@@ -182,8 +182,8 @@ const DashboardLayout = ({ theme }) => {
   // MOBILE NAVIGATION
   // =========================================
 
-  const renderMobileNavigation = () =>
-    mainNavigation.map((item) => {
+  const renderMobileNavigation = (items) =>
+    items.map((item) => {
       const Icon = item.icon;
 
       return (
@@ -361,31 +361,22 @@ const DashboardLayout = ({ theme }) => {
               </div>
 
               <div className="dashboard-mobile-menu__content">
+                {/* WORKSPACE */}
+
                 <span className="dashboard-mobile-menu__label">WORKSPACE</span>
 
                 <nav className="dashboard-mobile-menu__nav">
-                  {renderMobileNavigation()}
+                  {renderMobileNavigation(mainNavigation)}
                 </nav>
+
+                {/* ACCOUNT */}
 
                 <div className="dashboard-mobile-menu__divider" />
 
-                <span className="dashboard-mobile-menu__label">MORE TOOLS</span>
+                <span className="dashboard-mobile-menu__label">ACCOUNT</span>
 
                 <nav className="dashboard-mobile-menu__nav">
-                  {comingSoonNavigation.map((item) => {
-                    const Icon = item.icon;
-
-                    return (
-                      <div
-                        className="dashboard-mobile-menu__link is-disabled"
-                        key={item.label}
-                      >
-                        <Icon />
-                        <span>{item.label}</span>
-                        <small>SOON</small>
-                      </div>
-                    );
-                  })}
+                  {renderMobileNavigation(accountNavigation)}
                 </nav>
               </div>
 
