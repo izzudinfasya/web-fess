@@ -39,6 +39,9 @@ const mainNavigation = [
     path: "/dashboard/content-schedule",
     icon: FiCalendar,
   },
+];
+
+const accountNavigation = [
   {
     label: "Profile",
     path: "/dashboard/profile",
@@ -240,6 +243,14 @@ const DashboardLayout = ({ theme }) => {
 
           <nav className="dashboard-nav">
             {renderNavigation(mainNavigation)}
+          </nav>
+        </div>
+
+        <div className="dashboard-nav-section">
+          <span className="dashboard-nav-label">ACCOUNT</span>
+
+          <nav className="dashboard-nav">
+            {renderNavigation(accountNavigation)}
           </nav>
         </div>
 
