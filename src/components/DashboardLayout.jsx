@@ -67,7 +67,9 @@ const DashboardLayout = ({ theme }) => {
   // Mobile menu hanya terbuka pada route tempat menu dibuka.
   const mobileMenuOpen = isMobileMenuOpen && menuPath === location.pathname;
 
-  const activeNavigation = mainNavigation.find((item) =>
+  const allNavigation = [...mainNavigation, ...accountNavigation];
+
+  const activeNavigation = allNavigation.find((item) =>
     item.end
       ? location.pathname === item.path
       : location.pathname.startsWith(item.path),
