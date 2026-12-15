@@ -26,6 +26,7 @@ import FAQAccordion from "../components/FAQAccordion";
 const NEXT_DROP_DATE = null;
 
 const ExReview = ({ theme }) => {
+  const [showTransition, setShowTransition] = useState(true);
   const [transitionDone, setTransitionDone] = useState(false);
   const [activeTestimonial, setActiveTestimonial] = useState(null);
   const [showSoldItems, setShowSoldItems] = useState(false);
@@ -306,10 +307,17 @@ const ExReview = ({ theme }) => {
 
   return (
     <>
-      <PageTransition
-        theme={theme}
-        onComplete={() => setTransitionDone(true)}
-      />
+      {/* PAGE TRANSITION */}
+      {showTransition && (
+        <PageTransition
+          theme={theme}
+          standalone
+          onComplete={() => {
+            setShowTransition(false);
+            setTransitionDone(true);
+          }}
+        />
+      )}
 
       <AnnouncementMarquee />
 

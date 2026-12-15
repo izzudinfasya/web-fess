@@ -3,7 +3,13 @@ import logo from "../assets/logo.png";
 import logoBlack from "../assets/logo-black.png";
 import "./PageTransition.css";
 
-const PageTransition = ({ theme, isLeaving, onIntroComplete, onComplete }) => {
+const PageTransition = ({
+  theme,
+  isLeaving,
+  onIntroComplete,
+  onComplete,
+  standalone = false,
+}) => {
   const [introLeaving, setIntroLeaving] = useState(false);
 
   const introCallback = useRef(onIntroComplete);
@@ -16,30 +22,36 @@ const PageTransition = ({ theme, isLeaving, onIntroComplete, onComplete }) => {
     completeCallback.current = onComplete;
   }, [onIntroComplete, onComplete]);
 
+  // Intro transition.
   useEffect(() => {
     const leaveTimer = setTimeout(() => {
       setIntroLeaving(true);
     }, 1200);
 
-    const navigateTimer = setTimeout(() => {
-      introCallback.current?.();
+    const completeTimer = setTimeout(() => {
+      if (standalone) {
+        completeCallback.current?.();
+      } else {
+        introCallback.current?.();
+      }
     }, 1700);
 
     return () => {
       clearTimeout(leaveTimer);
-      clearTimeout(navigateTimer);
+      clearTimeout(completeTimer);
     };
-  }, []);
+  }, [standalone]);
 
+  // Exit transition untuk login dashboard.
   useEffect(() => {
-    if (!isLeaving) return;
+    if (standalone || !isLeaving) return;
 
     const completeTimer = setTimeout(() => {
       completeCallback.current?.();
     }, 500);
 
     return () => clearTimeout(completeTimer);
-  }, [isLeaving]);
+  }, [isLeaving, standalone]);
 
   return (
     <div
