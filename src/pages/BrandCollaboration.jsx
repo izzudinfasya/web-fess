@@ -5,6 +5,8 @@ import {
   FiSearch,
   FiFilter,
   FiArrowUpRight,
+  FiChevronLeft,
+  FiChevronRight,
   FiCalendar,
   FiCheck,
   FiClock,
@@ -17,6 +19,8 @@ import {
 } from "react-icons/fi";
 import { supabase } from "../lib/supabase";
 import "./BrandCollaboration.css";
+
+const PAGE_SIZE = 10;
 
 const TYPE_OPTIONS = [
   { value: "paid", label: "Paid" },
@@ -151,6 +155,7 @@ function BrandCollaboration({ theme = "dark" }) {
   const [typeFilter, setTypeFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [sortBy, setSortBy] = useState("newest");
+  const [currentPage, setCurrentPage] = useState(1);
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [showDetailModal, setShowDetailModal] = useState(false);
@@ -348,6 +353,30 @@ function BrandCollaboration({ theme = "dark" }) {
   }, [filteredCollaborations, sortBy]);
 
   // ==========================================
+  // PAGINATION
+  // ==========================================
+
+  const totalPages = Math.ceil(sortedCollaborations.length / PAGE_SIZE);
+
+  const safeCurrentPage = Math.min(currentPage, Math.max(totalPages, 1));
+
+  const paginatedCollaborations = useMemo(() => {
+    const startIndex = (safeCurrentPage - 1) * PAGE_SIZE;
+
+    return sortedCollaborations.slice(startIndex, startIndex + PAGE_SIZE);
+  }, [sortedCollaborations, safeCurrentPage]);
+
+  const startItem =
+    sortedCollaborations.length === 0
+      ? 0
+      : (safeCurrentPage - 1) * PAGE_SIZE + 1;
+
+  const endItem = Math.min(
+    safeCurrentPage * PAGE_SIZE,
+    sortedCollaborations.length,
+  );
+
+  // ==========================================
   // DASHBOARD STATISTICS
   // ==========================================
 
@@ -484,6 +513,7 @@ function BrandCollaboration({ theme = "dark" }) {
 
       setShowAddModal(false);
       setForm(EMPTY_FORM);
+      setCurrentPage(1);
 
       await fetchCollaborations();
     } catch (err) {
@@ -557,7 +587,6 @@ function BrandCollaboration({ theme = "dark" }) {
     setDetailSuccess("");
 
     try {
-      // Save collaboration information
       const { error: parentError } = await supabase
         .from("collaborations")
         .update({
@@ -570,7 +599,6 @@ function BrandCollaboration({ theme = "dark" }) {
 
       if (parentError) throw parentError;
 
-      // Save individual deliverables
       for (const item of deliverables) {
         const { error: deliverableError } = await supabase
           .from("collaboration_deliverables")
@@ -586,7 +614,6 @@ function BrandCollaboration({ theme = "dark" }) {
         if (deliverableError) throw deliverableError;
       }
 
-      // Calculate and save overall collaboration status
       const collaborationStatus = getCollaborationStatus(deliverables);
 
       const { error: statusError } = await supabase
@@ -793,13 +820,19 @@ function BrandCollaboration({ theme = "dark" }) {
               type="search"
               placeholder="Search product..."
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setCurrentPage(1);
+              }}
             />
 
             {search && (
               <button
                 type="button"
-                onClick={() => setSearch("")}
+                onClick={() => {
+                  setSearch("");
+                  setCurrentPage(1);
+                }}
                 aria-label="Clear search"
               >
                 <FiX />
@@ -813,7 +846,10 @@ function BrandCollaboration({ theme = "dark" }) {
 
               <select
                 value={sortBy}
-                onChange={(event) => setSortBy(event.target.value)}
+                onChange={(event) => {
+                  setSortBy(event.target.value);
+                  setCurrentPage(1);
+                }}
                 aria-label="Sort collaborations"
               >
                 {SORT_OPTIONS.map((option) => (
@@ -830,7 +866,10 @@ function BrandCollaboration({ theme = "dark" }) {
 
                 <select
                   value={typeFilter}
-                  onChange={(event) => setTypeFilter(event.target.value)}
+                  onChange={(event) => {
+                    setTypeFilter(event.target.value);
+                    setCurrentPage(1);
+                  }}
                   aria-label="Filter by type"
                 >
                   <option value="all">All Types</option>
@@ -846,7 +885,10 @@ function BrandCollaboration({ theme = "dark" }) {
               <label className="collaboration-filter">
                 <select
                   value={statusFilter}
-                  onChange={(event) => setStatusFilter(event.target.value)}
+                  onChange={(event) => {
+                    setStatusFilter(event.target.value);
+                    setCurrentPage(1);
+                  }}
                   aria-label="Filter by status"
                 >
                   {STATUS_OPTIONS.map((status) => (
@@ -877,7 +919,7 @@ function BrandCollaboration({ theme = "dark" }) {
             </thead>
 
             <tbody>
-              {sortedCollaborations.map((item) => {
+              {paginatedCollaborations.map((item) => {
                 const progress = getProgress(item);
 
                 return (
@@ -985,11 +1027,46 @@ function BrandCollaboration({ theme = "dark" }) {
           )}
         </div>
 
+        {/* PAGINATION */}
+
+        {totalPages > 1 && (
+          <div className="collaboration-pagination">
+            <button
+              type="button"
+              className="collaboration-pagination-arrow"
+              onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+              disabled={safeCurrentPage === 1}
+              aria-label="Previous page"
+            >
+              <FiChevronLeft />
+              <span>Prev</span>
+            </button>
+
+            <span className="collaboration-pagination-info">
+              <strong>{safeCurrentPage}</strong>
+              <span>/ {totalPages}</span>
+            </span>
+
+            <button
+              type="button"
+              className="collaboration-pagination-arrow"
+              onClick={() =>
+                setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+              }
+              disabled={safeCurrentPage === totalPages || totalPages === 0}
+              aria-label="Next page"
+            >
+              <span>Next</span>
+              <FiChevronRight />
+            </button>
+          </div>
+        )}
+
         {/* LIST FOOTER */}
 
         <div className="collaboration-list-footer">
           <span>
-            Showing {sortedCollaborations.length} of {collaborations.length}{" "}
+            Showing {startItem}–{endItem} of {sortedCollaborations.length}{" "}
             collaborations
           </span>
 

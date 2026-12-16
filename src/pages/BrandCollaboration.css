@@ -818,6 +818,75 @@
   font-size: 15px;
 }
 
+.collaboration-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  padding: 20px 0 10px;
+}
+
+.collaboration-pagination button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 76px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--bc-border);
+  border-radius: 4px;
+  background: var(--bc-card);
+  color: var(--bc-subtle);
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.collaboration-pagination button:hover:not(:disabled) {
+  border-color: var(--bc-muted);
+  background: var(--bc-card-hover);
+  color: var(--bc-text);
+}
+
+.collaboration-pagination button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.collaboration-pagination-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--bc-muted);
+  font-size: 11px;
+}
+
+.collaboration-pagination-info strong {
+  color: var(--bc-text);
+  font-size: 13px;
+}
+
+.collaboration-pagination-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 76px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--bc-border);
+  border-radius: 4px;
+  background: var(--bc-card);
+  color: var(--bc-subtle);
+  font-size: 10px;
+  transition: 0.2s ease;
+}
+
+.collaboration-pagination-arrow svg {
+  font-size: 14px;
+}
+
 /* =========================================
    EMPTY STATE
 ========================================= */
@@ -1612,53 +1681,27 @@ body.collaboration-modal-open {
     font-size: 10px;
   }
 
-  .collaboration-form-grid {
-    grid-template-columns: 1fr;
-    gap: 14px;
+  /* PAGINATION MOBILE */
+
+  .collaboration-pagination {
+    gap: 12px;
+    padding: 17px 0 10px;
   }
 
-  .collaboration-form-field--full {
-    grid-column: auto;
-  }
-
-  .collaboration-detail-section-heading h3 {
-    font-size: 13px;
-  }
-
-  .collaboration-compact-row {
-    min-height: 58px;
-    gap: 8px;
-    padding: 10px 3px;
-  }
-
-  .collaboration-compact-title strong {
-    font-size: 11px;
-  }
-
-  .collaboration-compact-title small {
-    font-size: 9px;
-  }
-
-  .collaboration-deliverable-status {
-    width: 125px;
-    min-width: 115px;
-    min-height: 32px;
-    padding: 0 7px;
-    font-size: 9px;
-  }
-
-  .collaboration-modal-actions {
-    gap: 7px;
-  }
-
-  .collaboration-button {
-    padding: 0 10px;
+  .collaboration-pagination button {
+    min-width: 68px;
+    height: 34px;
     font-size: 10px;
   }
 
-  .collaboration-delete-button {
-    padding: 0 8px;
-    font-size: 9px;
+  .collaboration-pagination-arrow {
+    min-width: 34px;
+    width: 34px;
+    padding: 0;
+  }
+
+  .collaboration-pagination-arrow span {
+    display: none;
   }
 }
 
