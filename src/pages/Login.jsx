@@ -74,6 +74,7 @@ const Login = ({ onLoginSuccess }) => {
           : "/dashboard";
 
       setPassword("");
+      setSession(data.session);
       onLoginSuccess(nextDestination);
     } catch (error) {
       console.error("Login failed:", error);
@@ -98,7 +99,7 @@ const Login = ({ onLoginSuccess }) => {
     <main className="cs-auth-page">
       <form className="cs-auth-card" onSubmit={handleLogin}>
         <div className="cs-auth-brand">
-          FESS<span>.</span>
+          FESS<span>STUDIO</span>
         </div>
 
         <div className="cs-auth-heading">
@@ -141,10 +142,28 @@ const Login = ({ onLoginSuccess }) => {
         )}
 
         <button className="cs-auth-submit" type="submit" disabled={submitting}>
-          {submitting ? "Signing in..." : "Sign in"}
+          <span>{submitting ? "Signing in..." : "Sign in"}</span>
+
+          <svg
+            className="cs-auth-submit__icon"
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M7 17L17 7M7 7H17V17"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
         </button>
 
-        <p className="cs-auth-footer">Personal workspace · Fess Studio</p>
+        <p className="cs-auth-footer">CREATOR WORKSPACE · Copyright © 2026</p>
       </form>
     </main>
   );

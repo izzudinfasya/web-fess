@@ -25,6 +25,9 @@ import {
 import { supabase } from "../lib/supabase";
 import "./DashboardLayout.css";
 
+// OWNER ACCOUNT
+const OWNER_USER_ID = "54b75b99-1e62-49b6-b540-bf92b46892a9";
+
 const mainNavigation = [
   {
     label: "Overview",
@@ -77,6 +80,8 @@ const DashboardLayout = ({ theme }) => {
   const location = useLocation();
 
   const [displayName, setDisplayName] = useState("Fess");
+  const [isOwner, setIsOwner] = useState(false);
+
   const [isCollapsed, setIsCollapsed] = useState(false);
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -96,7 +101,10 @@ const DashboardLayout = ({ theme }) => {
   // PAGE NAVIGATION
   // =========================================
 
-  const allNavigation = [...mainNavigation, ...accountNavigation];
+  const allNavigation = [
+    ...mainNavigation,
+    ...(isOwner ? accountNavigation : []),
+  ];
 
   const activeNavigation = allNavigation.find((item) =>
     item.end
@@ -110,14 +118,14 @@ const DashboardLayout = ({ theme }) => {
       : "Ex-Review Products"
     : activeNavigation?.label || "Overview";
 
-  const pageSection = accountNavigation.some(
-    (item) => item.path === activeNavigation?.path,
-  )
-    ? "ACCOUNT"
-    : "WORKSPACE";
+  const pageSection =
+    isOwner &&
+    accountNavigation.some((item) => item.path === activeNavigation?.path)
+      ? "ACCOUNT"
+      : "WORKSPACE";
 
   // =========================================
-  // FETCH CREATOR PROFILE
+  // FETCH USER & CREATOR PROFILE
   // =========================================
 
   useEffect(() => {
@@ -127,9 +135,25 @@ const DashboardLayout = ({ theme }) => {
       try {
         const {
           data: { user },
+          error: authError,
         } = await supabase.auth.getUser();
 
+        if (authError) throw authError;
+
         if (!user || !mounted) return;
+
+        const ownerAccount = user.id === OWNER_USER_ID;
+
+        setIsOwner(ownerAccount);
+
+        if (!ownerAccount) {
+          setDisplayName(
+            user.user_metadata?.display_name ||
+              user.user_metadata?.full_name ||
+              "Creator",
+          );
+          return;
+        }
 
         const { data, error } = await supabase
           .from("creator_profile")
@@ -167,6 +191,14 @@ const DashboardLayout = ({ theme }) => {
   }, [isMobileMenuOpen]);
 
   // =========================================
+  // MOBILE MENU TIMER CLEANUP
+  // =========================================
+
+  useEffect(() => {
+    return () => clearTimeout(closeTimerRef.current);
+  }, []);
+
+  // =========================================
   // MOBILE MENU
   // =========================================
 
@@ -194,10 +226,6 @@ const DashboardLayout = ({ theme }) => {
       openMobileMenu();
     }
   };
-
-  useEffect(() => {
-    return () => clearTimeout(closeTimerRef.current);
-  }, []);
 
   // =========================================
   // LOGOUT CONFIRMATION
@@ -323,89 +351,97 @@ const DashboardLayout = ({ theme }) => {
           <nav className="dashboard-nav">
             {renderNavigation(mainNavigation)}
 
-            {/* EX-REVIEW MENU */}
+            {/* EX-REVIEW MENU - OWNER ONLY */}
 
-            <div
-              className={`dashboard-nav-group ${
-                isExReviewActive ? "is-active" : ""
-              }`}
-            >
-              <button
-                type="button"
-                className={`dashboard-nav-item dashboard-nav-parent ${
+            {isOwner && (
+              <div
+                className={`dashboard-nav-group ${
                   isExReviewActive ? "is-active" : ""
                 }`}
-                onClick={() => {
-                  if (isCollapsed) {
-                    setIsCollapsed(false);
-                    setIsExReviewOpen(true);
-                  } else {
-                    setIsExReviewOpen((prev) => !prev);
-                  }
-                }}
-                title={isCollapsed ? "Ex-Review" : undefined}
-                aria-expanded={isExReviewOpen}
               >
-                <FiPackage />
-                <span>Ex-Review</span>
-                <FiChevronDown
-                  className={`dashboard-nav-chevron ${
-                    isExReviewOpen ? "is-open" : ""
+                <button
+                  type="button"
+                  className={`dashboard-nav-item dashboard-nav-parent ${
+                    isExReviewActive ? "is-active" : ""
                   }`}
-                />
-              </button>
-
-              {isExReviewOpen && !isCollapsed && (
-                <div className="dashboard-nav-submenu">
-                  {renderNavigation(exReviewNavigation)}
-                </div>
-              )}
-            </div>
-          </nav>
-        </div>
-
-        {/* ACCOUNT NAVIGATION */}
-
-        <div className="dashboard-nav-section">
-          <span className="dashboard-nav-label">ACCOUNT</span>
-
-          <nav className="dashboard-nav">
-            {renderNavigation(accountNavigation)}
-          </nav>
-        </div>
-
-        {/* COMING SOON */}
-
-        <div className="dashboard-nav-section dashboard-coming-soon">
-          <span className="dashboard-nav-label">MORE TOOLS</span>
-
-          <nav className="dashboard-nav">
-            {comingSoonNavigation.map((item) => {
-              const Icon = item.icon;
-
-              return (
-                <div
-                  className="dashboard-nav-item is-disabled"
-                  key={item.label}
-                  title={item.label}
-                  aria-disabled="true"
+                  onClick={() => {
+                    if (isCollapsed) {
+                      setIsCollapsed(false);
+                      setIsExReviewOpen(true);
+                    } else {
+                      setIsExReviewOpen((prev) => !prev);
+                    }
+                  }}
+                  title={isCollapsed ? "Ex-Review" : undefined}
+                  aria-expanded={isExReviewOpen}
                 >
-                  <Icon />
-                  <span>{item.label}</span>
-                  <small>SOON</small>
-                </div>
-              );
-            })}
+                  <FiPackage />
+                  <span>Ex-Review</span>
+                  <FiChevronDown
+                    className={`dashboard-nav-chevron ${
+                      isExReviewOpen ? "is-open" : ""
+                    }`}
+                  />
+                </button>
+
+                {isExReviewOpen && !isCollapsed && (
+                  <div className="dashboard-nav-submenu">
+                    {renderNavigation(exReviewNavigation)}
+                  </div>
+                )}
+              </div>
+            )}
           </nav>
         </div>
+
+        {/* ACCOUNT NAVIGATION - OWNER ONLY */}
+
+        {isOwner && (
+          <div className="dashboard-nav-section">
+            <span className="dashboard-nav-label">ACCOUNT</span>
+
+            <nav className="dashboard-nav">
+              {renderNavigation(accountNavigation)}
+            </nav>
+          </div>
+        )}
+
+        {/* COMING SOON - OWNER ONLY */}
+
+        {isOwner && (
+          <div className="dashboard-nav-section dashboard-coming-soon">
+            <span className="dashboard-nav-label">MORE TOOLS</span>
+
+            <nav className="dashboard-nav">
+              {comingSoonNavigation.map((item) => {
+                const Icon = item.icon;
+
+                return (
+                  <div
+                    className="dashboard-nav-item is-disabled"
+                    key={item.label}
+                    title={item.label}
+                    aria-disabled="true"
+                  >
+                    <Icon />
+                    <span>{item.label}</span>
+                    <small>SOON</small>
+                  </div>
+                );
+              })}
+            </nav>
+          </div>
+        )}
 
         {/* SIDEBAR BOTTOM */}
 
         <div className="dashboard-sidebar-bottom">
-          <div className="dashboard-sidebar-note">
-            <span>YOUR CREATOR WORKSPACE</span>
-            <p>Plan, manage, and grow your content in one place.</p>
-          </div>
+          {isOwner && (
+            <div className="dashboard-sidebar-note">
+              <span>YOUR CREATOR WORKSPACE</span>
+              <p>Plan, manage, and grow your content in one place.</p>
+            </div>
+          )}
 
           <button
             type="button"
@@ -495,40 +531,48 @@ const DashboardLayout = ({ theme }) => {
                 <nav className="dashboard-mobile-menu__nav">
                   {renderMobileNavigation(mainNavigation)}
 
-                  {/* MOBILE EX-REVIEW */}
+                  {/* MOBILE EX-REVIEW - OWNER ONLY */}
 
-                  <div className="dashboard-mobile-menu__group">
-                    <button
-                      type="button"
-                      className={`dashboard-mobile-menu__link ${
-                        isExReviewActive ? "is-active" : ""
-                      }`}
-                      onClick={() => setIsExReviewOpen((prev) => !prev)}
-                    >
-                      <FiPackage />
-                      <span>Ex-Review</span>
-                      <FiChevronDown
-                        className={`dashboard-nav-chevron ${
-                          isExReviewOpen ? "is-open" : ""
+                  {isOwner && (
+                    <div className="dashboard-mobile-menu__group">
+                      <button
+                        type="button"
+                        className={`dashboard-mobile-menu__link ${
+                          isExReviewActive ? "is-active" : ""
                         }`}
-                      />
-                    </button>
+                        onClick={() => setIsExReviewOpen((prev) => !prev)}
+                      >
+                        <FiPackage />
+                        <span>Ex-Review</span>
+                        <FiChevronDown
+                          className={`dashboard-nav-chevron ${
+                            isExReviewOpen ? "is-open" : ""
+                          }`}
+                        />
+                      </button>
 
-                    {isExReviewOpen && (
-                      <div className="dashboard-mobile-menu__submenu">
-                        {renderMobileNavigation(exReviewNavigation)}
-                      </div>
-                    )}
-                  </div>
+                      {isExReviewOpen && (
+                        <div className="dashboard-mobile-menu__submenu">
+                          {renderMobileNavigation(exReviewNavigation)}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </nav>
 
-                <div className="dashboard-mobile-menu__divider" />
+                {isOwner && (
+                  <>
+                    <div className="dashboard-mobile-menu__divider" />
 
-                <span className="dashboard-mobile-menu__label">ACCOUNT</span>
+                    <span className="dashboard-mobile-menu__label">
+                      ACCOUNT
+                    </span>
 
-                <nav className="dashboard-mobile-menu__nav">
-                  {renderMobileNavigation(accountNavigation)}
-                </nav>
+                    <nav className="dashboard-mobile-menu__nav">
+                      {renderMobileNavigation(accountNavigation)}
+                    </nav>
+                  </>
+                )}
               </div>
 
               <div className="dashboard-mobile-menu__footer">

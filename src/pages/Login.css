@@ -25,7 +25,9 @@
   overflow: hidden;
 }
 
-/* BACKGROUND */
+/* ========================================
+   BACKGROUND
+======================================== */
 
 .cs-auth-page::before {
   content: "";
@@ -37,6 +39,7 @@
     linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
   background-size: 58px 58px;
   mask-image: linear-gradient(to bottom, black, transparent 85%);
+  -webkit-mask-image: linear-gradient(to bottom, black, transparent 85%);
   pointer-events: none;
 }
 
@@ -97,7 +100,6 @@
 }
 
 .cs-auth-card::after {
-  content: "F / 001";
   position: absolute;
   top: 42px;
   right: 40px;
@@ -121,7 +123,7 @@
 .cs-auth-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 5px;
   color: var(--login-text);
   font-size: 17px;
   font-weight: 800;
@@ -149,21 +151,9 @@
 
 .cs-auth-heading {
   position: relative;
-  padding-top: 12px;
 
   animation: cs-login-item 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: 0.2s;
-}
-
-.cs-auth-heading::before {
-  content: "PRIVATE WORKSPACE / ACCESS REQUIRED";
-  display: block;
-  margin-bottom: 18px;
-  color: #888;
-  font-family: monospace;
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.13em;
 }
 
 .cs-auth-heading h1 {
@@ -280,6 +270,7 @@
 
   width: 100%;
   padding: 16px 17px;
+  box-sizing: border-box;
 
   border: 1px solid #f5f5f5;
   border-radius: 2px;
@@ -294,6 +285,8 @@
   text-transform: uppercase;
 
   cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
 
   transition:
     background 0.25s ease,
@@ -304,10 +297,14 @@
   animation-delay: 0.5s;
 }
 
-.cs-auth-submit::after {
-  content: "↗";
-  font-size: 17px;
-  font-weight: 400;
+.cs-auth-submit__icon {
+  display: block;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  color: currentColor;
+  overflow: visible;
+
   transition: transform 0.25s ease;
 }
 
@@ -316,7 +313,7 @@
   color: #f5f5f5;
 }
 
-.cs-auth-submit:hover:not(:disabled)::after {
+.cs-auth-submit:hover:not(:disabled) .cs-auth-submit__icon {
   transform: translate(3px, -3px);
 }
 

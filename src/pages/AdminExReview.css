@@ -422,7 +422,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 15px;
   width: 100%;
-  max-width: 650px;
+  max-width: none;
 }
 
 .admin-ex-review__campaign-inputs label {
@@ -446,7 +446,7 @@
 }
 
 .admin-ex-review__campaign-form .admin-ex-review__form-actions {
-  justify-content: flex-start;
+  justify-content: flex-end;
   margin-top: 0;
 }
 
@@ -1514,4 +1514,31 @@
     width: 100%;
     justify-content: center;
   }
+}
+
+/* =========================================
+   IOS SAFARI CAMPAIGN DATE & TIME FIX
+========================================= */
+
+.admin-ex-review__campaign-form,
+.admin-ex-review__campaign-form * {
+  box-sizing: border-box;
+}
+
+.admin-ex-review__campaign-inputs,
+.admin-ex-review__campaign-inputs label {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.admin-ex-review__campaign-inputs input[type="date"],
+.admin-ex-review__campaign-inputs input[type="time"] {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  font-size: 16px;
+  -webkit-appearance: none;
+  appearance: none;
 }
