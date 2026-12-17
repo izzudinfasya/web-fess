@@ -229,7 +229,7 @@ const ContentSchedule = ({ theme }) => {
   // =========================================
 
   const openAddModal = () => {
-    if (selectedItems.length >= 3) return;
+    if (selectedItems.length >= 4) return;
 
     setPlatform("TikTok");
     setUploadTime(getLocalTime());
