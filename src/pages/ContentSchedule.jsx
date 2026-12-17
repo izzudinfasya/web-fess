@@ -689,7 +689,7 @@ const ContentSchedule = ({ theme }) => {
 
                       {items.length > 0 && (
                         <div className="cs-calendar__indicators">
-                          {items.slice(0, 3).map((item) => (
+                          {items.slice(0, 4).map((item) => (
                             <span
                               key={item.id}
                               className={
