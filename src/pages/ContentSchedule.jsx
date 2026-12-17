@@ -256,9 +256,9 @@ const ContentSchedule = ({ theme }) => {
 
     const currentItems = schedule[selectedDate] || [];
 
-    if (currentItems.length >= 3) {
+    if (currentItems.length >= 4) {
       setDbError(
-        "Daily limit reached. You can only schedule 3 contents per day.",
+        "Daily limit reached. You can only schedule 4 contents per day.",
       );
       return;
     }
