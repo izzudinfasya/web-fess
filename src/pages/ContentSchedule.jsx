@@ -156,6 +156,68 @@ const ContentSchedule = ({ theme }) => {
   }, []);
 
   // =========================================
+  // AUTO MARK AS UPLOADED
+  // =========================================
+
+  useEffect(() => {
+    if (isLoading) return;
+
+    let isRunning = false;
+
+    const checkOverdueContent = async () => {
+      if (isRunning) return;
+
+      isRunning = true;
+
+      try {
+        const now = new Date();
+
+        for (const [dateKey, items] of Object.entries(schedule)) {
+          for (const item of items) {
+            if (item.status !== "planned") continue;
+
+            const scheduledDateTime = new Date(`${dateKey}T${item.time}:00`);
+
+            if (now < scheduledDateTime) continue;
+
+            const { data, error } = await supabase
+              .from("content_posts")
+              .update({ status: "posted" })
+              .eq("id", item.id)
+              .eq("status", "planned")
+              .select("id");
+
+            if (error) throw error;
+
+            if (data && data.length > 0) {
+              setSchedule((previous) => ({
+                ...previous,
+                [dateKey]: (previous[dateKey] || []).map((currentItem) =>
+                  currentItem.id === item.id
+                    ? { ...currentItem, status: "posted" }
+                    : currentItem,
+                ),
+              }));
+            }
+          }
+        }
+      } catch (error) {
+        console.error("Failed to auto-update content status:", error);
+      } finally {
+        isRunning = false;
+      }
+    };
+
+    // Check immediately when schedule is loaded or updated
+    checkOverdueContent();
+
+    // Check again every 30 seconds
+    const interval = setInterval(checkOverdueContent, 30000);
+
+    return () => clearInterval(interval);
+  }, [schedule, isLoading]);
+
+  // =========================================
   // CALENDAR DATA
   // =========================================
 
