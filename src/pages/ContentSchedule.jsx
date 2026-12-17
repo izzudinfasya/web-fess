@@ -595,7 +595,7 @@ const ContentSchedule = ({ theme }) => {
               type="button"
               className="cs-header__add-button"
               onClick={openAddModal}
-              disabled={selectedItems.length >= 3}
+              disabled={selectedItems.length >= 4}
             >
               <FiPlus />
               <span>ADD CONTENT</span>
@@ -734,7 +734,7 @@ const ContentSchedule = ({ theme }) => {
 
               <div className="cs-detail__summary">
                 <span>CONTENT SCHEDULED</span>
-                <strong>{selectedItems.length} / 3</strong>
+                <strong>{selectedItems.length} / 4</strong>
               </div>
 
               <div className="cs-detail__items">
@@ -800,8 +800,8 @@ const ContentSchedule = ({ theme }) => {
                 )}
               </div>
 
-              {selectedItems.length >= 3 && (
-                <div className="cs-limit">DAILY LIMIT REACHED — 3 CONTENTS</div>
+              {selectedItems.length >= 4 && (
+                <div className="cs-limit">DAILY LIMIT REACHED — 4 CONTENTS</div>
               )}
             </aside>
           </section>
