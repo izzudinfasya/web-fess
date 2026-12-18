@@ -1162,13 +1162,33 @@ function BrandCollaboration({ theme = "dark" }) {
                 <label className="collaboration-form-field">
                   <span>Overall Deadline</span>
 
-                  <input
-                    type="date"
-                    value={form.deadline}
-                    onChange={(event) =>
-                      updateForm("deadline", event.target.value)
-                    }
-                  />
+                  <div className="collaboration-date-control">
+                    <input
+                      type="date"
+                      value={selectedCollaboration.deadline || ""}
+                      onChange={(event) =>
+                        setSelectedCollaboration((prev) => ({
+                          ...prev,
+                          deadline: event.target.value,
+                        }))
+                      }
+                    />
+
+                    {selectedCollaboration.deadline && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSelectedCollaboration((prev) => ({
+                            ...prev,
+                            deadline: "",
+                          }))
+                        }
+                        aria-label="Reset deadline"
+                      >
+                        <FiX />
+                      </button>
+                    )}
+                  </div>
                 </label>
 
                 <label className="collaboration-form-field collaboration-form-field--full">
