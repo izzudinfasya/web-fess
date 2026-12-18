@@ -1770,6 +1770,21 @@ body.collaboration-modal-open {
   .collaboration-pagination-arrow span {
     display: none;
   }
+
+  /* MODAL MOBILE */
+
+  .collaboration-modal-header {
+    min-width: 0;
+  }
+
+  .collaboration-modal form {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .collaboration-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* =========================================
