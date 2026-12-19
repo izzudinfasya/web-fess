@@ -1165,24 +1165,16 @@ function BrandCollaboration({ theme = "dark" }) {
                   <div className="collaboration-date-control">
                     <input
                       type="date"
-                      value={selectedCollaboration.deadline || ""}
+                      value={form.deadline}
                       onChange={(event) =>
-                        setSelectedCollaboration((prev) => ({
-                          ...prev,
-                          deadline: event.target.value,
-                        }))
+                        updateForm("deadline", event.target.value)
                       }
                     />
 
-                    {selectedCollaboration.deadline && (
+                    {form.deadline && (
                       <button
                         type="button"
-                        onClick={() =>
-                          setSelectedCollaboration((prev) => ({
-                            ...prev,
-                            deadline: "",
-                          }))
-                        }
+                        onClick={() => updateForm("deadline", "")}
                         aria-label="Reset deadline"
                       >
                         <FiX />
