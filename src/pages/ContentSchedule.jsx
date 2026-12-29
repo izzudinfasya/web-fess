@@ -11,6 +11,7 @@ import {
   FiTrash2,
   FiCalendar,
   FiClock,
+  FiEdit2,
 } from "react-icons/fi";
 
 import { supabase } from "../lib/supabase";
@@ -67,6 +68,9 @@ const ContentSchedule = ({ theme }) => {
   const [contentTitle, setContentTitle] = useState("");
   const [platform, setPlatform] = useState("TikTok");
   const [uploadTime, setUploadTime] = useState(getLocalTime());
+  const [formDate, setFormDate] = useState(selectedDate);
+  // null = mode tambah, object = mode edit
+  const [editingItem, setEditingItem] = useState(null);
 
   // =========================================
   // MODAL BODY SCROLL LOCK
@@ -287,15 +291,27 @@ const ContentSchedule = ({ theme }) => {
   };
 
   // =========================================
-  // OPEN ADD CONTENT MODAL
+  // OPEN ADD / EDIT MODAL
   // =========================================
 
   const openAddModal = () => {
     if (selectedItems.length >= 4) return;
 
+    setEditingItem(null);
+    setFormDate(selectedDate);
     setPlatform("TikTok");
     setUploadTime(getLocalTime());
     setContentTitle("");
+    setDbError("");
+    setShowForm(true);
+  };
+
+  const openEditModal = (item) => {
+    setEditingItem({ ...item, date: selectedDate });
+    setFormDate(selectedDate);
+    setPlatform(item.platform);
+    setUploadTime(item.time);
+    setContentTitle(item.title);
     setDbError("");
     setShowForm(true);
   };
@@ -306,19 +322,22 @@ const ContentSchedule = ({ theme }) => {
   };
 
   // =========================================
-  // ADD CONTENT TO SUPABASE
+  // ADD / EDIT CONTENT IN SUPABASE
   // =========================================
 
-  const addContent = async (event) => {
+  const saveContent = async (event) => {
     event.preventDefault();
 
     const title = contentTitle.trim();
 
     if (!title || isSaving) return;
 
-    const currentItems = schedule[selectedDate] || [];
+    // Limit dicek di tanggal tujuan, item yang diedit tidak dihitung
+    const otherItems = (schedule[formDate] || []).filter(
+      (item) => item.id !== editingItem?.id,
+    );
 
-    if (currentItems.length >= 4) {
+    if (otherItems.length >= 4) {
       setDbError(
         "Daily limit reached. You can only schedule 4 contents per day.",
       );
@@ -340,22 +359,42 @@ const ContentSchedule = ({ theme }) => {
         throw new Error("Please sign in again.");
       }
 
-      const { data, error } = await supabase
-        .from("content_posts")
-        .insert({
-          user_id: user.id,
-          title,
-          scheduled_date: selectedDate,
-          upload_time: uploadTime,
-          platform,
-          status: "planned",
-        })
-        .select("id, title, scheduled_date, upload_time, platform, status")
+      const payload = {
+        title,
+        platform,
+        scheduled_date: formDate,
+        upload_time: uploadTime,
+      };
+
+      // Kalau dipindah ke waktu yang belum lewat, balik jadi "planned"
+      const isRescheduled =
+        editingItem &&
+        (editingItem.date !== formDate || editingItem.time !== uploadTime);
+
+      if (
+        isRescheduled &&
+        new Date(`${formDate}T${uploadTime}:00`) > new Date()
+      ) {
+        payload.status = "planned";
+      }
+
+      const query = editingItem
+        ? supabase
+            .from("content_posts")
+            .update(payload)
+            .eq("id", editingItem.id)
+            .eq("user_id", user.id)
+        : supabase
+            .from("content_posts")
+            .insert({ ...payload, user_id: user.id, status: "planned" });
+
+      const { data, error } = await query
+        .select("id, title, upload_time, platform, status")
         .single();
 
       if (error) throw error;
 
-      const newItem = {
+      const savedItem = {
         id: data.id,
         title: data.title,
         platform: data.platform,
@@ -363,25 +402,32 @@ const ContentSchedule = ({ theme }) => {
         status: data.status,
       };
 
-      setSchedule((previous) => ({
-        ...previous,
-        [selectedDate]: [...(previous[selectedDate] || []), newItem].sort(
+      setSchedule((previous) => {
+        const updated = { ...previous };
+
+        // Lepas dari tanggal lama (penting kalau tanggalnya dipindah)
+        if (editingItem) {
+          updated[editingItem.date] = (updated[editingItem.date] || []).filter(
+            (item) => item.id !== savedItem.id,
+          );
+        }
+
+        updated[formDate] = [...(updated[formDate] || []), savedItem].sort(
           (a, b) => a.time.localeCompare(b.time),
-        ),
-      }));
+        );
 
-      const scheduledDate = new Date(`${selectedDate}T00:00:00`);
+        return updated;
+      });
 
+      const savedDate = new Date(`${formDate}T00:00:00`);
+
+      setSelectedDate(formDate);
       setCurrentMonth(
-        new Date(scheduledDate.getFullYear(), scheduledDate.getMonth(), 1),
+        new Date(savedDate.getFullYear(), savedDate.getMonth(), 1),
       );
-
-      setContentTitle("");
-      setPlatform("TikTok");
-      setUploadTime(getLocalTime());
       setShowForm(false);
     } catch (error) {
-      console.error("Failed to add content:", error);
+      console.error("Failed to save content:", error);
 
       setDbError(error.message || "Failed to save your content.");
     } finally {
@@ -519,10 +565,15 @@ const ContentSchedule = ({ theme }) => {
                   <span className="cs-eyebrow">CONTENT PLANNER</span>
 
                   <h2 id="cs-modal-title">
-                    Add New Content<span>.</span>
+                    {editingItem ? "Edit Content" : "Add New Content"}
+                    <span>.</span>
                   </h2>
 
-                  <p>Schedule your next upload.</p>
+                  <p>
+                    {editingItem
+                      ? "Update your scheduled upload."
+                      : "Schedule your next upload."}
+                  </p>
                 </div>
 
                 <button
@@ -536,7 +587,13 @@ const ContentSchedule = ({ theme }) => {
                 </button>
               </div>
 
-              <form className="cs-modal__form" onSubmit={addContent}>
+              <form className="cs-modal__form" onSubmit={saveContent}>
+                {dbError && (
+                  <div className="cs-database-error" role="alert">
+                    {dbError}
+                  </div>
+                )}
+
                 <label htmlFor="cs-title">CONTENT TITLE</label>
 
                 <input
@@ -579,8 +636,8 @@ const ContentSchedule = ({ theme }) => {
                   <input
                     id="cs-date"
                     type="date"
-                    value={selectedDate}
-                    onChange={(event) => setSelectedDate(event.target.value)}
+                    value={formDate}
+                    onChange={(event) => setFormDate(event.target.value)}
                     required
                     disabled={isSaving}
                   />
@@ -606,7 +663,11 @@ const ContentSchedule = ({ theme }) => {
                   className="cs-modal__submit"
                   disabled={isSaving}
                 >
-                  {isSaving ? "SAVING..." : "SAVE SCHEDULE"}
+                  {isSaving
+                    ? "SAVING..."
+                    : editingItem
+                      ? "SAVE CHANGES"
+                      : "SAVE SCHEDULE"}
                   {!isSaving && <FiCheck />}
                 </button>
               </form>
@@ -817,15 +878,27 @@ const ContentSchedule = ({ theme }) => {
                       <div className="cs-item__top">
                         <span>CONTENT 0{index + 1}</span>
 
-                        <button
-                          type="button"
-                          onClick={() => deleteContent(item.id)}
-                          aria-label="Delete content"
-                          className="cs-item__delete"
-                          disabled={busyItemId === item.id}
-                        >
-                          <FiTrash2 />
-                        </button>
+                        <div style={{ display: "flex", gap: 4 }}>
+                          <button
+                            type="button"
+                            onClick={() => openEditModal(item)}
+                            aria-label="Edit content"
+                            className="cs-item__delete"
+                            disabled={busyItemId === item.id}
+                          >
+                            <FiEdit2 />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => deleteContent(item.id)}
+                            aria-label="Delete content"
+                            className="cs-item__delete"
+                            disabled={busyItemId === item.id}
+                          >
+                            <FiTrash2 />
+                          </button>
+                        </div>
                       </div>
 
                       <h4>{item.title}</h4>
