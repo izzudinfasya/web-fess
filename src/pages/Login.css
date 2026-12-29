@@ -434,3 +434,138 @@
     transition: none !important;
   }
 }
+
+/* ========================================
+   AUTH MODE SWITCH
+======================================== */
+
+.cs-auth-switch {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+
+  margin-top: -8px;
+
+  color: var(--login-muted);
+  font-size: 11px;
+  line-height: 1.6;
+
+  animation: cs-login-item 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: 0.55s;
+}
+
+.cs-auth-switch button {
+  padding: 0;
+  border: none;
+  background: transparent;
+
+  color: var(--login-text);
+  font: inherit;
+  font-weight: 700;
+
+  cursor: pointer;
+  transition: opacity 0.25s ease;
+}
+
+.cs-auth-switch button:hover:not(:disabled) {
+  opacity: 0.6;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cs-auth-switch button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ========================================
+   SUCCESS MESSAGE
+======================================== */
+
+.cs-auth-success {
+  padding: 13px 14px;
+
+  border: 1px solid #345b42;
+  border-left: 2px solid #75b88a;
+  border-radius: 2px;
+
+  background: rgba(100, 180, 120, 0.06);
+  color: #a6d5b2;
+
+  font-size: 12px;
+  line-height: 1.6;
+
+  animation: cs-login-item 0.4s ease both;
+}
+
+/* ========================================
+   REGISTER MODE
+======================================== */
+
+.cs-auth-card:has(.cs-auth-switch) {
+  transition:
+    opacity 0.4s ease,
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.4s ease;
+}
+
+@media (max-width: 520px) {
+  .cs-auth-switch {
+    font-size: 10px;
+    text-align: center;
+  }
+}
+
+/* ========================================
+   CUSTOM VALIDATION MESSAGES
+======================================== */
+
+.cs-auth-error,
+.cs-auth-success {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px 14px;
+  border-radius: 2px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.cs-auth-error {
+  border: 1px solid #704747;
+  border-left: 2px solid #c77;
+  background: rgba(180, 100, 100, 0.06);
+  color: #d99;
+}
+
+.cs-auth-success {
+  border: 1px solid #345b42;
+  border-left: 2px solid #75b88a;
+  background: rgba(100, 180, 120, 0.06);
+  color: #a6d5b2;
+}
+
+.cs-auth-message-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 17px;
+  width: 17px;
+  height: 17px;
+  margin-top: 1px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.cs-auth-field input:focus {
+  border-color: #aaa;
+}
+
+.cs-auth-field input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

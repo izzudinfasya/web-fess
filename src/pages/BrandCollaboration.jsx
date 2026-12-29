@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useOutletContext } from "react-router-dom";
+import * as XLSX from "xlsx";
 import {
   FiPlus,
   FiSearch,
@@ -16,6 +17,8 @@ import {
   FiSave,
   FiTrash2,
   FiRefreshCw,
+  FiUpload,
+  FiDownload,
 } from "react-icons/fi";
 import { supabase } from "../lib/supabase";
 import "./BrandCollaboration.css";
@@ -95,6 +98,91 @@ const formatDate = (date) => {
   });
 };
 
+const normalizeProductName = (name) =>
+  String(name || "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, " ");
+
+const parseCSV = (text) => {
+  if (!text?.trim()) {
+    throw new Error("CSV file is empty.");
+  }
+
+  const workbook = XLSX.read(text.replace(/^\uFEFF/, ""), {
+    type: "string",
+    raw: true,
+  });
+
+  const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+
+  if (!firstSheet) {
+    throw new Error("Unable to read CSV worksheet.");
+  }
+
+  const rows = XLSX.utils.sheet_to_json(firstSheet, {
+    header: 1,
+    defval: "",
+    raw: false,
+    blankrows: false,
+  });
+
+  if (!rows.length) {
+    throw new Error("CSV file has no data.");
+  }
+
+  const headers = rows[0].map((header) =>
+    String(header)
+      .replace(/^\uFEFF/, "")
+      .trim()
+      .toLowerCase(),
+  );
+
+  const requiredColumns = [
+    "product_name",
+    "collaboration_type",
+    "sow_count",
+    "deadline",
+    "notes",
+  ];
+
+  const missingColumns = requiredColumns.filter(
+    (column) => !headers.includes(column),
+  );
+
+  if (missingColumns.length) {
+    throw new Error(`Missing CSV columns: ${missingColumns.join(", ")}`);
+  }
+
+  return rows.slice(1).map((row) => {
+    const item = {};
+
+    headers.forEach((header, index) => {
+      item[header] = String(row[index] ?? "").trim();
+    });
+
+    return {
+      product_name: item.product_name || "",
+      collaboration_type: item.collaboration_type.toLowerCase(),
+      sow_count: Number(item.sow_count),
+      deadline: item.deadline || "",
+      notes: item.notes || "",
+    };
+  });
+};
+
+const isValidCSVDate = (value) => {
+  if (!value) return true;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
+};
+
 // ==========================================
 // AUTOMATIC COLLABORATION STATUS
 // ==========================================
@@ -159,6 +247,12 @@ function BrandCollaboration({ theme = "dark" }) {
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [showDetailModal, setShowDetailModal] = useState(false);
+  const [showImportModal, setShowImportModal] = useState(false);
+  const [importFile, setImportFile] = useState(null);
+  const [importPreview, setImportPreview] = useState([]);
+  const [importError, setImportError] = useState("");
+  const [importing, setImporting] = useState(false);
+  const [importResult, setImportResult] = useState(null);
 
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
@@ -248,14 +342,14 @@ function BrandCollaboration({ theme = "dark" }) {
   // ==========================================
 
   useEffect(() => {
-    const hasModal = showAddModal || showDetailModal;
+    const hasModal = showAddModal || showDetailModal || showImportModal;
 
     document.body.classList.toggle("collaboration-modal-open", hasModal);
 
     return () => {
       document.body.classList.remove("collaboration-modal-open");
     };
-  }, [showAddModal, showDetailModal]);
+  }, [showAddModal, showDetailModal, showImportModal]);
 
   // ==========================================
   // COLLABORATIONS WITH AUTOMATIC STATUS
@@ -436,6 +530,299 @@ function BrandCollaboration({ theme = "dark" }) {
 
     setShowAddModal(false);
     setFormError("");
+  };
+
+  // ==========================================
+  // CSV IMPORT
+  // ==========================================
+
+  const downloadExcelTemplate = () => {
+    const workbook = XLSX.utils.book_new();
+
+    // 1. Collaboration Data
+    const collaborationData = [
+      ["product_name", "collaboration_type", "sow_count", "deadline", "notes"],
+      ["Produk A", "barter_product", 2, "2027-01-15", "2 video review"],
+      ["Produk B", "paid", 3, "2027-01-20", "3 video deliverables"],
+      ["Produk C", "barter_product", 1, "2027-01-25", "1 video review"],
+    ];
+
+    const collaborationSheet = XLSX.utils.aoa_to_sheet(collaborationData);
+
+    const instructionsDataEN = [
+      ["BRAND COLLABORATION IMPORT TEMPLATE"],
+      [""],
+      ["HOW TO USE"],
+      ["1. Open the Collaborations sheet and fill in your data."],
+      ["2. Remove the example rows if you do not need them."],
+      ["3. Keep the column headers unchanged."],
+      ["4. In Excel, choose File > Save As > CSV UTF-8 (Comma delimited)."],
+      ["5. Upload the exported .csv file to FESS STUDIO."],
+      [""],
+      ["COLUMN GUIDE"],
+      ["Column", "Description", "Required", "Example"],
+      ["product_name", "Product or campaign name", "Yes", "Product A"],
+      [
+        "collaboration_type",
+        "Type of collaboration",
+        "Yes",
+        "paid / barter_product",
+      ],
+      ["sow_count", "Number of video deliverables (1-100)", "Yes", "2"],
+      ["deadline", "Deadline in YYYY-MM-DD format", "No", "2027-01-15"],
+      ["notes", "Additional notes or requirements", "No", "2 video reviews"],
+      [""],
+      ["IMPORTANT NOTES"],
+      ["- collaboration_type must be paid or barter_product."],
+      ["- sow_count must be a whole number between 1 and 100."],
+      ["- deadline is optional. If provided, use YYYY-MM-DD."],
+      ["- Duplicate product names are skipped during import."],
+      ["- Do not rename, remove, or reorder the column headers."],
+    ];
+
+    const instructionsDataID = [
+      ["TEMPLATE IMPOR KOLABORASI BRAND"],
+      [""],
+      ["CARA PENGGUNAAN"],
+      ["1. Buka sheet Collaborations dan isi data kolaborasi kamu."],
+      ["2. Hapus baris contoh jika tidak diperlukan."],
+      ["3. Jangan mengubah nama atau urutan header kolom."],
+      ["4. Di Excel, pilih File > Save As > CSV UTF-8 (Comma delimited)."],
+      ["5. Unggah file .csv yang sudah diekspor ke FESS STUDIO."],
+      [""],
+      ["PANDUAN KOLOM"],
+      ["Kolom", "Deskripsi", "Wajib Diisi", "Contoh"],
+      ["product_name", "Nama produk atau kampanye", "Ya", "Produk A"],
+      ["collaboration_type", "Jenis kolaborasi", "Ya", "paid / barter_product"],
+      ["sow_count", "Jumlah video yang harus dibuat (1-100)", "Ya", "2"],
+      [
+        "deadline",
+        "Batas waktu dalam format YYYY-MM-DD",
+        "Tidak",
+        "2027-01-15",
+      ],
+      ["notes", "Catatan atau persyaratan tambahan", "Tidak", "2 video review"],
+      [""],
+      ["CATATAN PENTING"],
+      ["- collaboration_type harus berupa paid atau barter_product."],
+      ["- sow_count harus berupa angka bulat antara 1 hingga 100."],
+      ["- deadline bersifat opsional. Jika diisi, gunakan format YYYY-MM-DD."],
+      ["- Data dengan nama produk yang duplikat akan dilewati saat impor."],
+      [
+        "- Jangan mengubah nama, menghapus, atau mengurutkan ulang header kolom.",
+      ],
+    ];
+
+    // 4. Create Worksheets
+    const instructionsSheetEN = XLSX.utils.aoa_to_sheet(instructionsDataEN);
+    const instructionsSheetID = XLSX.utils.aoa_to_sheet(instructionsDataID);
+
+    instructionsSheetEN["!cols"] = [
+      { wch: 27 },
+      { wch: 48 },
+      { wch: 14 },
+      { wch: 30 },
+    ];
+
+    instructionsSheetID["!cols"] = [
+      { wch: 27 },
+      { wch: 48 },
+      { wch: 14 },
+      { wch: 30 },
+    ];
+
+    // 5. Append Worksheets
+    XLSX.utils.book_append_sheet(
+      workbook,
+      collaborationSheet,
+      "Collaborations",
+    );
+    XLSX.utils.book_append_sheet(
+      workbook,
+      instructionsSheetEN,
+      "Instructions (EN)",
+    );
+    XLSX.utils.book_append_sheet(workbook, instructionsSheetID, "Panduan (ID)");
+
+    // 6. Download
+    XLSX.writeFile(workbook, "brand-collaboration-template.xlsx");
+  };
+
+  const handleCSVFile = async (event) => {
+    const file = event.target.files?.[0];
+    setImportFile(null);
+    setImportPreview([]);
+    setImportError("");
+    setImportResult(null);
+
+    if (!file) return;
+    if (!file.name.toLowerCase().endsWith(".csv")) {
+      setImportError("Please select a CSV file.");
+      event.target.value = "";
+      return;
+    }
+
+    try {
+      const rows = parseCSV(await file.text());
+      const existingNames = new Set(
+        collaborations.map((item) => normalizeProductName(item.product_name)),
+      );
+      const seenNames = new Set();
+
+      const preview = rows.map((item) => {
+        const normalizedName = normalizeProductName(item.product_name);
+        let issue = "";
+
+        if (!item.product_name.trim()) {
+          issue = "Product name is required";
+        } else if (
+          !["paid", "barter_product"].includes(item.collaboration_type)
+        ) {
+          issue = "Invalid collaboration type";
+        } else if (
+          !Number.isInteger(item.sow_count) ||
+          item.sow_count < 1 ||
+          item.sow_count > 100
+        ) {
+          issue = "SOW must be between 1 and 100";
+        } else if (!isValidCSVDate(item.deadline)) {
+          issue = "Deadline must be a valid YYYY-MM-DD date";
+        } else if (existingNames.has(normalizedName)) {
+          issue = "Already exists in workspace";
+        } else if (seenNames.has(normalizedName)) {
+          issue = "Duplicate in this CSV file";
+        }
+
+        if (!issue && normalizedName) seenNames.add(normalizedName);
+        return { ...item, issue, valid: !issue };
+      });
+
+      setImportFile(file);
+      setImportPreview(preview);
+    } catch (err) {
+      setImportError(err.message || "Unable to read CSV file.");
+    } finally {
+      event.target.value = "";
+    }
+  };
+
+  const handleImportCSV = async () => {
+    const validRows = importPreview.filter((item) => item.valid);
+    if (!validRows.length) {
+      setImportError("There are no valid rows to import.");
+      return;
+    }
+
+    setImporting(true);
+    setImportError("");
+    setImportResult(null);
+
+    try {
+      const {
+        data: { user },
+        error: userError,
+      } = await supabase.auth.getUser();
+
+      if (userError) throw userError;
+      if (!user) throw new Error("Please sign in again.");
+
+      // Recheck names from Supabase immediately before inserting.
+      const { data: latestRows, error: latestError } = await supabase
+        .from("collaborations")
+        .select("product_name");
+
+      if (latestError) throw latestError;
+
+      const latestNames = new Set(
+        (latestRows || []).map((item) =>
+          normalizeProductName(item.product_name),
+        ),
+      );
+
+      const rowsToInsert = validRows.filter(
+        (item) => !latestNames.has(normalizeProductName(item.product_name)),
+      );
+
+      const newlySkipped = validRows.length - rowsToInsert.length;
+
+      if (!rowsToInsert.length) {
+        setImportResult({ imported: 0, skipped: importPreview.length });
+        return;
+      }
+
+      const nextSortOrder =
+        Math.max(
+          0,
+          ...collaborations.map((item) => Number(item.sort_order) || 0),
+        ) + 1;
+
+      const payload = rowsToInsert.map((item, index) => ({
+        user_id: user.id,
+        product_name: item.product_name.trim(),
+        collaboration_type: item.collaboration_type,
+        sow_count: item.sow_count,
+        deadline: item.deadline || null,
+        notes: item.notes || null,
+        status: "not_started",
+        sort_order: nextSortOrder + index,
+      }));
+
+      const { data, error: insertError } = await supabase
+        .from("collaborations")
+        .insert(payload)
+        .select();
+
+      if (insertError) throw insertError;
+
+      const insertedCollaborations = data || [];
+
+      const deliverableRows = insertedCollaborations.flatMap((item) =>
+        Array.from({ length: Number(item.sow_count) }, (_, index) => ({
+          collaboration_id: item.id,
+          video_number: index + 1,
+          status: "not_started",
+        })),
+      );
+
+      const { error: deliverableError } = await supabase
+        .from("collaboration_deliverables")
+        .insert(deliverableRows);
+
+      if (deliverableError) {
+        const { error: rollbackError } = await supabase
+          .from("collaborations")
+          .delete()
+          .in(
+            "id",
+            insertedCollaborations.map((item) => item.id),
+          );
+        if (rollbackError) {
+          console.error("CSV import rollback failed:", rollbackError);
+        }
+        throw deliverableError;
+      }
+
+      setImportResult({
+        imported: insertedCollaborations.length,
+        skipped: importPreview.length - insertedCollaborations.length,
+        newlySkipped,
+      });
+      await fetchCollaborations();
+    } catch (err) {
+      console.error("CSV import failed:", err);
+      setImportError(err.message || "Failed to import CSV.");
+    } finally {
+      setImporting(false);
+    }
+  };
+
+  const closeImportModal = () => {
+    if (importing) return;
+    setShowImportModal(false);
+    setImportFile(null);
+    setImportPreview([]);
+    setImportError("");
+    setImportResult(null);
   };
 
   // ==========================================
@@ -725,14 +1112,29 @@ function BrandCollaboration({ theme = "dark" }) {
           <p>Manage your brand partnerships and content deliverables.</p>
         </div>
 
-        <button
-          type="button"
-          className="collaboration-add-button"
-          onClick={openAddModal}
-        >
-          <FiPlus />
-          <span>Add Collaboration</span>
-        </button>
+        <div className="collaboration-header-actions">
+          <button
+            type="button"
+            className="collaboration-import-button"
+            onClick={() => {
+              setImportError("");
+              setImportResult(null);
+              setShowImportModal(true);
+            }}
+          >
+            <FiUpload />
+            <span>Import CSV</span>
+          </button>
+
+          <button
+            type="button"
+            className="collaboration-add-button"
+            onClick={openAddModal}
+          >
+            <FiPlus />
+            <span>Add Collaboration</span>
+          </button>
+        </div>
       </div>
 
       {error && (
@@ -1227,6 +1629,190 @@ function BrandCollaboration({ theme = "dark" }) {
                 </button>
               </div>
             </form>
+          </section>
+        </div>
+      )}
+
+      {/* IMPORT CSV MODAL */}
+
+      {showImportModal && (
+        <div
+          className="collaboration-modal-backdrop"
+          onMouseDown={closeImportModal}
+        >
+          <section
+            className="collaboration-modal collaboration-modal--import"
+            onMouseDown={(event) => event.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="import-csv-title"
+          >
+            <div className="collaboration-modal-header">
+              <div>
+                <span className="collaboration-eyebrow">BULK IMPORT</span>
+                <h2 id="import-csv-title">Import Collaborations</h2>
+                <p>Import multiple collaborations using a CSV file.</p>
+              </div>
+
+              <button
+                type="button"
+                className="collaboration-modal-close"
+                onClick={closeImportModal}
+                disabled={importing}
+                aria-label="Close"
+              >
+                <FiX />
+              </button>
+            </div>
+
+            <div className="collaboration-import-content">
+              <div className="collaboration-import-guide">
+                <h3>How to import</h3>
+                <ol>
+                  <li>Download the Excel template below.</li>
+                  <li>
+                    Fill in your collaboration details in the Collaborations
+                    sheet.
+                  </li>
+                  <li>In Excel, choose Save As and select CSV UTF-8.</li>
+                  <li>Upload the exported CSV file and review the preview.</li>
+                  <li>Import the valid rows.</li>
+                </ol>
+
+                <button
+                  type="button"
+                  className="collaboration-button collaboration-button--secondary"
+                  onClick={downloadExcelTemplate}
+                >
+                  <FiDownload />
+                  Download Excel Template
+                </button>
+              </div>
+
+              <div className="collaboration-import-format">
+                <h3>CSV Export Format</h3>
+                <p>
+                  After filling the Excel template, export it as CSV UTF-8. Keep
+                  these exact column names in the first row:
+                </p>
+                <div className="collaboration-import-columns">
+                  <code>product_name</code>
+                  <code>collaboration_type</code>
+                  <code>sow_count</code>
+                  <code>deadline</code>
+                  <code>notes</code>
+                </div>
+                <p className="collaboration-import-hint">
+                  Type must be <strong>paid</strong> or{" "}
+                  <strong>barter_product</strong>. SOW must be between 1 and
+                  100. Deadline is optional and uses YYYY-MM-DD. Duplicate
+                  product names are skipped.
+                </p>
+              </div>
+
+              <label className="collaboration-import-upload">
+                <FiUpload />
+                <strong>
+                  {importFile ? importFile.name : "Choose CSV File"}
+                </strong>
+                <span>
+                  Upload the .csv file exported from your Excel template
+                </span>
+                <input
+                  type="file"
+                  accept=".csv,.xlsx,.xls"
+                  onChange={handleCSVFile}
+                  disabled={importing}
+                />
+              </label>
+
+              {importPreview.length > 0 && (
+                <div className="collaboration-import-preview">
+                  <div className="collaboration-import-preview-heading">
+                    <h3>Import Preview</h3>
+                    <span>
+                      {importPreview.filter((item) => item.valid).length} valid
+                      / {importPreview.length} total
+                    </span>
+                  </div>
+
+                  <div className="collaboration-import-table-wrap">
+                    <table className="collaboration-import-table">
+                      <thead>
+                        <tr>
+                          <th>PRODUCT</th>
+                          <th>SOW</th>
+                          <th>TYPE</th>
+                          <th>RESULT</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {importPreview.map((item) => (
+                          <tr key={item.rowNumber}>
+                            <td>{item.product_name || "—"}</td>
+                            <td>{item.sow_count || "—"}</td>
+                            <td>{item.collaboration_type}</td>
+                            <td>
+                              {item.valid ? (
+                                <span className="collaboration-import-valid">
+                                  <FiCheck /> Ready
+                                </span>
+                              ) : (
+                                <span
+                                  className="collaboration-import-invalid"
+                                  title={item.issue}
+                                >
+                                  <FiX /> {item.issue}
+                                </span>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <p className="collaboration-import-hint">
+                    Duplicate and invalid rows will not be saved to Supabase.
+                  </p>
+                </div>
+              )}
+
+              {importError && (
+                <p className="collaboration-form-error">{importError}</p>
+              )}
+
+              {importResult && (
+                <p className="collaboration-form-success">
+                  Imported {importResult.imported} collaborations.{" "}
+                  {importResult.skipped} rows skipped.
+                </p>
+              )}
+            </div>
+
+            <div className="collaboration-modal-actions">
+              <button
+                type="button"
+                className="collaboration-button collaboration-button--secondary"
+                onClick={closeImportModal}
+                disabled={importing}
+              >
+                {importResult ? "Done" : "Cancel"}
+              </button>
+
+              {!importResult && (
+                <button
+                  type="button"
+                  className="collaboration-button collaboration-button--primary"
+                  onClick={handleImportCSV}
+                  disabled={
+                    importing || !importPreview.some((item) => item.valid)
+                  }
+                >
+                  <FiUpload />
+                  {importing ? "Importing..." : "Import Valid Rows"}
+                </button>
+              )}
+            </div>
           </section>
         </div>
       )}

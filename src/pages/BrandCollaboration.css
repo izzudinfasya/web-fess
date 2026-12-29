@@ -1877,3 +1877,346 @@ body.collaboration-modal-open {
 .collaboration-alert button {
   font-size: 10px;
 }
+
+/* =========================================
+   HEADER ACTIONS
+========================================= */
+
+.collaboration-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+  flex: 0 0 auto;
+}
+
+.collaboration-import-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--bc-secondary-border);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--bc-text);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.collaboration-import-button svg {
+  font-size: 14px;
+  color: var(--bc-icon);
+}
+
+.collaboration-import-button:hover {
+  border-color: var(--bc-muted);
+  background: var(--bc-card-hover);
+  transform: translateY(-2px);
+}
+
+/* =========================================
+   CSV IMPORT MODAL
+========================================= */
+
+.collaboration-modal--import {
+  width: min(100%, 760px);
+}
+
+.collaboration-import-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 22px 27px 27px;
+}
+
+.collaboration-import-guide,
+.collaboration-import-format {
+  padding: 17px;
+  border: 1px solid var(--bc-border);
+  border-radius: 5px;
+  background: var(--bc-card);
+}
+
+.collaboration-import-guide h3,
+.collaboration-import-format h3,
+.collaboration-import-preview-heading h3 {
+  margin: 0;
+  color: var(--bc-heading);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.collaboration-import-guide ol {
+  display: grid;
+  gap: 8px;
+  padding-left: 19px;
+  margin: 13px 0 16px;
+  color: var(--bc-subtle);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.collaboration-import-guide li::marker {
+  color: var(--bc-muted);
+  font-weight: 700;
+}
+
+.collaboration-import-guide .collaboration-button {
+  min-height: 36px;
+}
+
+.collaboration-import-format > p {
+  margin: 8px 0 0;
+  color: var(--bc-muted);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.collaboration-import-columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 12px;
+}
+
+.collaboration-import-columns code {
+  display: inline-flex;
+  align-items: center;
+  min-height: 27px;
+  padding: 0 9px;
+  border: 1px solid var(--bc-border);
+  border-radius: 3px;
+  background: var(--bc-input-bg);
+  color: var(--bc-subtle);
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 10px;
+}
+
+.collaboration-import-format .collaboration-import-hint {
+  margin-top: 12px;
+}
+
+.collaboration-import-hint {
+  color: var(--bc-muted);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.collaboration-import-hint strong {
+  color: var(--bc-subtle);
+  font-weight: 700;
+}
+
+.collaboration-import-upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 125px;
+  padding: 20px;
+  border: 1px dashed var(--bc-secondary-border);
+  border-radius: 5px;
+  background: var(--bc-card);
+  color: var(--bc-subtle);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.collaboration-import-upload:hover {
+  border-color: var(--bc-muted);
+  background: var(--bc-card-hover);
+}
+
+.collaboration-import-upload > svg {
+  color: var(--bc-icon);
+  font-size: 21px;
+}
+
+.collaboration-import-upload strong {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: var(--bc-heading);
+  font-size: 11px;
+}
+
+.collaboration-import-upload span {
+  color: var(--bc-muted);
+  font-size: 10px;
+}
+
+.collaboration-import-upload input[type="file"] {
+  display: none;
+}
+
+.collaboration-import-preview {
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid var(--bc-border);
+  border-radius: 5px;
+  background: var(--bc-card);
+}
+
+.collaboration-import-preview-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.collaboration-import-preview-heading > span {
+  color: var(--bc-muted);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.collaboration-import-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--bc-border);
+  border-radius: 4px;
+}
+
+.collaboration-import-table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.collaboration-import-table thead {
+  background: var(--bc-table-head);
+}
+
+.collaboration-import-table th {
+  padding: 10px 11px;
+  border-bottom: 1px solid var(--bc-border);
+  color: var(--bc-muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  white-space: nowrap;
+}
+
+.collaboration-import-table td {
+  max-width: 220px;
+  padding: 10px 11px;
+  border-bottom: 1px solid var(--bc-table-row-border);
+  color: var(--bc-subtle);
+  font-size: 10px;
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+}
+
+.collaboration-import-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.collaboration-import-valid,
+.collaboration-import-invalid {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.collaboration-import-valid {
+  color: var(--bc-success-text);
+}
+
+.collaboration-import-invalid {
+  color: var(--bc-danger-text);
+}
+
+.collaboration-import-valid svg,
+.collaboration-import-invalid svg {
+  flex: 0 0 auto;
+  font-size: 12px;
+}
+
+.collaboration-import-preview > .collaboration-import-hint {
+  margin: 11px 0 0;
+}
+
+/* =========================================
+   CSV IMPORT RESPONSIVE
+========================================= */
+
+@media (max-width: 760px) {
+  .collaboration-header-actions {
+    width: 100%;
+  }
+
+  .collaboration-header-actions > button {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .collaboration-modal--import {
+    width: 100%;
+  }
+
+  .collaboration-import-content {
+    padding: 18px 20px 22px;
+  }
+}
+
+@media (max-width: 520px) {
+  .collaboration-header-actions {
+    gap: 8px;
+  }
+
+  .collaboration-header-actions > button {
+    gap: 7px;
+    padding: 0 9px;
+    font-size: 10px;
+  }
+
+  .collaboration-import-content {
+    gap: 12px;
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .collaboration-import-guide,
+  .collaboration-import-format {
+    padding: 14px;
+  }
+
+  .collaboration-import-preview {
+    padding: 12px;
+  }
+}
+
+/* MODAL CTA SPACING FIX */
+.collaboration-modal-actions {
+  padding: 20px 27px 27px;
+  margin-top: 23px;
+  box-sizing: border-box;
+}
+
+@media (max-width: 760px) {
+  .collaboration-modal-actions {
+    padding: 18px 20px 24px;
+  }
+}
+
+@media (max-width: 520px) {
+  .collaboration-modal-actions {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+}
