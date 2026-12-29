@@ -526,16 +526,22 @@ const Dashboard = ({ theme }) => {
         <div>
           <span className="dashboard-eyebrow">QUICK ACCESS</span>
 
-          <h2>Manage your content</h2>
+          <h2>Manage your brand deals</h2>
 
-          <p>Keep your publishing schedule organized and stay consistent.</p>
+          <p>
+            Keep track of your brand collaborations, deliverables, and
+            deadlines.
+          </p>
         </div>
 
-        <Link to="/dashboard/content-schedule" className="dashboard-quick-link">
+        <Link
+          to="/dashboard/brand-collaboration"
+          className="dashboard-quick-link"
+        >
           <div>
-            <FiCalendar />
-            <strong>Content Schedule</strong>
-            <span>Manage your planned uploads</span>
+            <FiBriefcase />
+            <strong>Brand Collaboration</strong>
+            <span>Manage your brand partnerships</span>
           </div>
 
           <FiArrowUpRight />
